@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <title>Sarana | Inventaris Muhammadiyah</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/script.js" defer></script>
+  </head>
+  <body>
+    <section class="auth-screen" id="auth-screen">
+      <div class="auth-card">
+        <a class="brand auth-brand" href="/" aria-label="Sarana">
+          <span class="brand-mark"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              width="21"
+              height="21"
+            >
+              <path d="M4 20V9l8-5 8 5v11h-6v-7h-4v7H4Z" />
+              <path d="M9 10h6" /></svg
+          ></span>
+          <span class="brand-copy"
+            ><span class="brand-name"
+              >sarana<span class="brand-period">.</span></span
+            ><span class="brand-sub">Inventaris organisasi</span></span
+          >
+        </a>
+        <p class="auth-kicker">SISTEM INFORMASI SARANA</p>
+        <h1 id="auth-title">Selamat datang kembali</h1>
+        <p class="auth-description" id="auth-description">
+          Masuk untuk mengelola sarana dakwah dengan amanah.
+        </p>
+        <form class="auth-form" id="login-form">
+          <label class="form-field"
+            ><span>Nama pengguna</span
+            ><input
+              name="username"
+              autocomplete="username"
+              required
+              minlength="3"
+              placeholder="Contoh: admin"
+          /></label>
+          <label class="form-field"
+            ><span>Kata sandi</span
+            ><input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              minlength="10"
+              placeholder="Masukkan kata sandi"
+          /></label>
+          <button class="primary-btn wide-btn" type="submit">
+            Masuk ke sistem
+          </button>
+        </form>
+        <form class="auth-form hidden" id="register-form">
+          <label class="form-field"
+            ><span>Nama lengkap</span
+            ><input
+              name="fullName"
+              autocomplete="name"
+              required
+              maxlength="80"
+              placeholder="Nama lengkap"
+          /></label>
+          <label class="form-field"
+            ><span>Nama pengguna</span
+            ><input
+              name="username"
+              autocomplete="username"
+              required
+              minlength="3"
+              maxlength="32"
+              pattern="[-a-zA-Z0-9._]+"
+              placeholder="Contoh: ahmad.fauzi"
+          /></label>
+          <label class="form-field"
+            ><span>Kata sandi (minimal 10 karakter)</span
+            ><input
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="10"
+              placeholder="Buat kata sandi"
+          /></label>
+          <button class="primary-btn wide-btn" type="submit">
+            Daftar sebagai anggota
+          </button>
+        </form>
+        <p class="auth-switch">
+          <span id="auth-switch-copy">Belum punya akun?</span>
+          <button type="button" class="text-btn" id="auth-switch">
+            Daftar anggota
+          </button>
+        </p>
+        <p
+          class="auth-message"
+          id="auth-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <p class="auth-footnote">Amanah · Ta'awun · Tertib</p>
+      </div>
+    </section>
+
+    <div class="app hidden" id="app-shell">
+      <div class="sidebar-shade" id="sidebar-shade"></div>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#dashboard" aria-label="Sarana beranda">
+          <span class="brand-mark"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              width="21"
+              height="21"
+            >
+              <path d="M4 20V9l8-5 8 5v11h-6v-7h-4v7H4Z" />
+              <path d="M9 10h6" /></svg
+          ></span>
+          <span class="brand-copy"
+            ><span class="brand-name"
+              >sarana<span class="brand-period">.</span></span
+            ><span class="brand-sub">Inventaris organisasi</span></span
+          >
+        </a>
+        <div class="nav-label">SISTEM UTAMA</div>
+        <nav class="nav" aria-label="Navigasi utama">
+          <button class="nav-link active" data-view="dashboard">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <rect x="3" y="3" width="8" height="8" rx="2" />
+              <rect x="13" y="3" width="8" height="5" rx="2" />
+              <rect x="13" y="10" width="8" height="11" rx="2" />
+              <rect x="3" y="13" width="8" height="8" rx="2" /></svg
+            ><span>Dashboard</span>
+          </button>
+          <button class="nav-link" data-view="inventory">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
+              <path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9" /></svg
+            ><span>Data inventaris</span>
+          </button>
+          <button class="nav-link" data-view="requests">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M4 6h16M4 12h11M4 18h7" />
+              <circle cx="18" cy="12" r="2" />
+              <circle cx="14" cy="18" r="2" /></svg
+            ><span>Peminjaman & antrean</span
+            ><span class="nav-count hidden" id="pending-count">0</span>
+          </button>
+          <button class="nav-link" data-view="history">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M4 19V5M4 19h17" />
+              <path d="m7 15 4-4 3 2 6-7" />
+              <path d="M16 6h4v4" /></svg
+            ><span>Riwayat transaksi</span>
+          </button>
+          <button
+            class="nav-link"
+            data-view="reports"
+            data-role="admin,petugas"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M5 3h10l4 4v14H5z" />
+              <path d="M14 3v5h5M8 13h8M8 17h8" /></svg
+            ><span>Laporan</span>
+          </button>
+        </nav>
+        <div class="nav-label">NILAI ORGANISASI</div>
+        <div class="side-note">
+          <span class="side-note-icon">✦</span
+          ><strong>Kelola dengan amanah</strong>
+          <p>
+            Setiap sarana adalah titipan bersama. Gunakan dan kembalikan dengan
+            bertanggung jawab.
+          </p>
+        </div>
+        <div class="sidebar-footer">Sarana v2.0 · Muhammadiyah</div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Buka menu">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="17"
+              height="17"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div class="breadcrumb">
+            Organisasi <span class="breadcrumb-slash">/</span>
+            <b id="page-title">Dashboard</b>
+          </div>
+          <div class="top-actions">
+            <span class="today" id="today"></span>
+            <div class="profile">
+              <div class="avatar" id="user-avatar">AD</div>
+              <div class="profile-copy">
+                <strong id="user-name">Admin Organisasi</strong
+                ><span id="user-role">Administrator</span>
+              </div>
+            </div>
+            <button class="logout-btn" id="logout-btn">Keluar</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="view active" id="view-dashboard">
+            <div class="welcome">
+              <div>
+                <div class="eyebrow">
+                  <span class="eyebrow-dot"></span> SISTEM INFORMASI SARANA
+                </div>
+                <h1>
+                  Assalamu'alaikum, <span id="welcome-name">Admin</span>
+                  <span aria-hidden="true">👋</span>
+                </h1>
+                <p>
+                  Kelola inventaris dan peminjaman sarana dakwah dengan lebih
+                  tertib.
+                </p>
+              </div>
+              <button
+                class="primary-btn"
+                id="new-loan-shortcut"
+                data-role="peminjam"
+              >
+                <span class="plus">+</span> Ajukan peminjaman
+              </button>
+            </div>
+            <section class="stats" aria-label="Ringkasan inventaris">
+              <article class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Total barang</span
+                  ><span class="stat-icon">▣</span>
+                </div>
+                <div class="stat-number" id="total-stat">0</div>
+                <div class="stat-foot">Unit sarana terdaftar</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Barang tersedia</span
+                  ><span class="stat-icon">✓</span>
+                </div>
+                <div class="stat-number" id="available-stat">0</div>
+                <div class="stat-foot">
+                  <span id="available-percent">0%</span> dari seluruh inventaris
+                </div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Sedang dipinjam</span
+                  ><span class="stat-icon amber">↗</span>
+                </div>
+                <div class="stat-number" id="borrowed-stat">0</div>
+                <div class="stat-foot">Unit dalam tanggung jawab anggota</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Antrean aktif</span
+                  ><span class="stat-icon blue">≡</span>
+                </div>
+                <div class="stat-number" id="queue-stat">0</div>
+                <div class="stat-foot">Menunggu giliran sesuai urutan</div>
+              </article>
+            </section>
+            <section class="overview-grid">
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>Kategori inventaris</h2>
+                    <p>Distribusi sarana berdasarkan kegiatan</p>
+                  </div>
+                </div>
+                <div class="category-list" id="category-list"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <h2>Ringkasan amanah</h2>
+                    <p>Transaksi yang memerlukan perhatian</p>
+                  </div>
+                </div>
+                <div class="summary-list">
+                  <div>
+                    <span>Menunggu persetujuan</span
+                    ><strong id="pending-stat">0</strong>
+                  </div>
+                  <div>
+                    <span>Pengembalian terlambat</span
+                    ><strong id="overdue-stat">0</strong>
+                  </div>
+                  <div>
+                    <span>Transaksi bulan ini</span
+                    ><strong id="monthly-stat">0</strong>
+                  </div>
+                </div>
+                <button class="link-btn" data-open-view="requests">
+                  Lihat peminjaman <span>→</span>
+                </button>
+              </article>
+            </section>
+            <section class="panel inventory-preview">
+              <div class="panel-heading">
+                <div>
+                  <h2>Inventaris terbaru</h2>
+                  <p>Sarana yang terdaftar dalam sistem</p>
+                </div>
+                <button class="link-btn" data-open-view="inventory">
+                  Lihat semua <span>→</span>
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nama barang</th>
+                      <th>Kategori</th>
+                      <th>Stok</th>
+                      <th>Kondisi</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-items"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="aik-card aik-dashboard">
+              <div class="aik-content">
+                <div class="aik-label">NILAI AL-ISLAM DAN KEMUHAMMADIYAHAN</div>
+                <h2>Kelola sarana dengan amanah.</h2>
+                <p>
+                  Pencatatan yang transparan membantu menjaga tanggung jawab
+                  bersama, menumbuhkan ta'awun, dan mendukung kegiatan dakwah.
+                </p>
+                <div class="aik-tags">
+                  <span>Amanah</span><span>Kejujuran</span><span>Ta'awun</span
+                  ><span>Tanggung jawab</span>
+                </div>
+              </div>
+            </section>
+            <section
+              class="panel staff-tools hidden"
+              id="staff-tools"
+              data-role="admin"
+            >
+              <div class="panel-heading">
+                <div>
+                  <h2>Manajemen akun petugas</h2>
+                  <p>
+                    Buat akun petugas inventaris. Anggota dapat mendaftar
+                    melalui halaman masuk.
+                  </p>
+                </div>
+              </div>
+              <form class="inline-form" id="staff-form">
+                <input
+                  name="fullName"
+                  required
+                  maxlength="80"
+                  placeholder="Nama lengkap petugas"
+                /><input
+                  name="username"
+                  required
+                  minlength="3"
+                  maxlength="32"
+                  pattern="[-a-zA-Z0-9._]+"
+                  placeholder="Nama pengguna"
+                /><input
+                  name="password"
+                  type="password"
+                  required
+                  minlength="10"
+                  placeholder="Kata sandi min. 10 karakter"
+                /><button class="primary-btn" type="submit">Buat akun</button>
+              </form>
+            </section>
+          </section>
+
+          <section class="view" id="view-inventory">
+            <div class="section-title">
+              <div>
+                <div class="eyebrow">
+                  <span class="eyebrow-dot"></span> DATA SARANA
+                </div>
+                <h1>Data inventaris</h1>
+                <p>Kelola stok, kondisi, dan kategori barang organisasi.</p>
+              </div>
+              <button
+                class="primary-btn hidden"
+                id="add-item-btn"
+                data-role="admin,petugas"
+              >
+                <span class="plus">+</span> Tambah barang
+              </button>
+            </div>
+            <section class="panel inventory-panel">
+              <div class="inventory-head">
+                <div class="inventory-tools">
+                  <label class="search"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    >
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-4-4" /></svg
+                    ><input
+                      id="search-input"
+                      type="search"
+                      placeholder="Cari nama barang atau kode..."
+                      aria-label="Cari inventaris" /></label
+                  ><select
+                    id="category-filter"
+                    class="filter-select"
+                    aria-label="Filter kategori"
+                  >
+                    <option value="">Semua kategori</option>
+                    <option>Dakwah</option>
+                    <option>Pendidikan</option>
+                    <option>Sosial</option>
+                    <option>Organisasi</option></select
+                  ><select
+                    id="availability-filter"
+                    class="filter-select"
+                    aria-label="Filter ketersediaan"
+                  >
+                    <option value="">Semua status</option>
+                    <option value="tersedia">Tersedia</option>
+                    <option value="habis">Stok habis</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode / nama barang</th>
+                      <th>Kategori</th>
+                      <th>Stok tersedia</th>
+                      <th>Kondisi</th>
+                      <th>Status</th>
+                      <th data-role="admin,petugas">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventory-body"></tbody>
+                </table>
+              </div>
+              <div class="table-foot" id="inventory-count"></div>
+            </section>
+          </section>
+
+          <section class="view" id="view-requests">
+            <div class="section-title">
+              <div>
+                <div class="eyebrow">
+                  <span class="eyebrow-dot"></span> AMANAH PEMINJAMAN
+                </div>
+                <h1>Peminjaman & antrean</h1>
+                <p>Ajukan sarana atau kelola persetujuan sesuai kewenangan.</p>
+              </div>
+            </div>
+            <section class="panel request-form-panel" id="request-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Ajukan peminjaman sarana</h2>
+                  <p>Permintaan akan menunggu persetujuan petugas.</p>
+                </div>
+              </div>
+              <form id="loan-form" class="request-form">
+                <label class="form-field"
+                  ><span>Pilih barang</span
+                  ><select
+                    name="itemId"
+                    id="loan-item"
+                    required
+                  ></select></label
+                ><label class="form-field"
+                  ><span>Jumlah unit</span
+                  ><input
+                    name="quantity"
+                    type="number"
+                    min="1"
+                    value="1"
+                    required /></label
+                ><label class="form-field"
+                  ><span>Tujuan kegiatan</span
+                  ><select name="purpose" required>
+                    <option value="">Pilih kategori kegiatan</option>
+                    <option>Kegiatan dakwah dan pengajian</option>
+                    <option>Pendidikan dan perkaderan</option>
+                    <option>Sosial kemasyarakatan</option>
+                    <option>Organisasi Muhammadiyah</option>
+                  </select></label
+                ><label class="form-field"
+                  ><span>Rencana pengembalian</span
+                  ><input
+                    name="dueDate"
+                    type="date"
+                    id="loan-due-date"
+                    required /></label
+                ><button class="primary-btn request-submit" type="submit">
+                  Kirim pengajuan
+                </button>
+              </form>
+            </section>
+            <section class="panel request-queue-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Permintaan dan antrean</h2>
+                  <p>Persetujuan, status peminjaman, dan giliran antrean</p>
+                </div>
+                <select
+                  class="filter-select"
+                  id="loan-filter"
+                  aria-label="Filter permintaan"
+                >
+                  <option value="">Semua transaksi</option>
+                  <option value="pending">Menunggu persetujuan</option>
+                  <option value="queued">Dalam antrean</option>
+                  <option value="borrowed">Sedang dipinjam</option>
+                  <option value="returned">Selesai</option>
+                  <option value="rejected">Ditolak</option>
+                </select>
+              </div>
+              <div class="loan-list" id="loan-list"></div>
+            </section>
+          </section>
+
+          <section class="view" id="view-history">
+            <div class="section-title">
+              <div>
+                <div class="eyebrow">
+                  <span class="eyebrow-dot"></span> TRANSPARANSI
+                </div>
+                <h1>Riwayat transaksi</h1>
+                <p>Catatan pengajuan, persetujuan, dan pengembalian sarana.</p>
+              </div>
+              <button class="secondary-btn" data-open-view="requests">
+                Ke peminjaman
+              </button>
+            </div>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Semua aktivitas</h2>
+                  <p>Riwayat hanya dapat dilihat sesuai peran dan akun.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Barang</th>
+                      <th>Anggota</th>
+                      <th>Catatan</th>
+                      <th>Waktu</th>
+                      <th>Kondisi sebelum → sesudah</th>
+                      <th>Aktivitas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section class="view" id="view-reports" data-role="admin,petugas">
+            <div class="section-title">
+              <div>
+                <div class="eyebrow">
+                  <span class="eyebrow-dot"></span> LAPORAN
+                </div>
+                <h1>Laporan inventaris</h1>
+                <p>
+                  Unduh data transaksi untuk dokumentasi dan pertanggungjawaban.
+                </p>
+              </div>
+            </div>
+            <section class="panel report-card">
+              <div class="report-symbol">↧</div>
+              <div>
+                <h2>Ekspor riwayat peminjaman</h2>
+                <p>
+                  Unduh laporan CSV yang dapat dibuka dengan spreadsheet. Data
+                  disaring sesuai peran akun yang sedang masuk.
+                </p>
+                <button class="primary-btn" id="download-report">
+                  Unduh laporan CSV
+                </button>
+              </div>
+            </section>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div
+      class="modal-backdrop"
+      id="item-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="item-modal-title"
+    >
+      <form class="modal" id="item-form">
+        <div class="modal-head">
+          <div>
+            <h2 id="item-modal-title">Tambah barang</h2>
+            <p>Catat sarana baru ke inventaris organisasi.</p>
+          </div>
+          <button
+            class="close-btn"
+            type="button"
+            data-close-modal
+            aria-label="Tutup"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <label class="form-field"
+            ><span>Nama barang</span
+            ><input
+              name="name"
+              required
+              maxlength="100"
+              placeholder="Contoh: Mikrofon wireless" /></label
+          ><label class="form-field"
+            ><span>Kategori</span
+            ><select name="category" required>
+              <option value="">Pilih kategori</option>
+              <option>Dakwah</option>
+              <option>Pendidikan</option>
+              <option>Sosial</option>
+              <option>Organisasi</option>
+            </select></label
+          ><label class="form-field"
+            ><span>Jumlah stok</span
+            ><input
+              name="stock"
+              type="number"
+              min="0"
+              max="9999"
+              required /></label
+          ><label class="form-field"
+            ><span>Kondisi</span
+            ><select name="condition" required>
+              <option>Sangat baik</option>
+              <option>Baik</option>
+              <option>Perlu perbaikan</option>
+            </select></label
+          >
+        </div>
+        <div class="form-actions">
+          <button class="secondary-btn" type="button" data-close-modal>
+            Batal</button
+          ><button class="primary-btn" type="submit">Simpan barang</button>
+        </div>
+      </form>
+    </div>
+    <div
+      class="modal-backdrop"
+      id="return-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="return-modal-title"
+    >
+      <form class="modal" id="return-form">
+        <div class="modal-head">
+          <div>
+            <h2 id="return-modal-title">Konfirmasi pengembalian</h2>
+            <p id="return-item-label"></p>
+          </div>
+          <button
+            class="close-btn"
+            type="button"
+            data-close-modal
+            aria-label="Tutup"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="loanId" /><label class="form-field"
+          ><span>Kondisi setelah digunakan</span
+          ><select name="conditionAfter" required>
+            <option>Sangat baik</option>
+            <option>Baik</option>
+            <option>Perlu perbaikan</option>
+          </select></label
+        >
+        <div class="form-actions">
+          <button class="secondary-btn" type="button" data-close-modal>
+            Batal</button
+          ><button class="primary-btn" type="submit">Konfirmasi kembali</button>
+        </div>
+      </form>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-icon">✓</span><span id="toast-message"></span>
+    </div>
+  </body>
+</html>
