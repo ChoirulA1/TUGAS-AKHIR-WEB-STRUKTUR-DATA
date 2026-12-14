@@ -1,0 +1,8 @@
+node_modules
+sarana.db
+sarana.db-*
+.git
+.gitignore
+.DS_Store
+*.log
+npm-debug.log*

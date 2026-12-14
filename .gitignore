@@ -1,4 +1,28 @@
+# Dependensi Node.js
 node_modules/
-data/
-.env
+
+# Database SQLite lokal & file sementara SQLite
+sarana.db
+sarana.db-wal
+sarana.db-shm
+sarana.db-journal
+*.db
+*.sqlite
+*.sqlite3
+
+# File log & debug
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# File sistem operasi & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

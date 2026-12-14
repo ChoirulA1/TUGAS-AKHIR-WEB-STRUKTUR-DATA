@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= judul %> - Inventaris Sarana Dakwah</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="bg-light">
+
+  <!-- Navbar Utama (Konsisten dengan Halaman Publik, Panel Admin Aktif) -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm mb-4">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">Inventaris Sarana Dakwah</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarUtama" aria-controls="navbarUtama" aria-expanded="false" aria-label="Buka navigasi">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarUtama">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/pinjam">Ajukan Pinjam</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/riwayat">Riwayat Transaksi</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center">
+          <a href="/admin" class="btn btn-light btn-sm fw-semibold text-success active" aria-current="page">Panel Admin</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+
+    <!-- Alert Notifikasi dari Query ?pesan= & ?tipe= -->
+    <% if (pesan) { %>
+      <div class="alert alert-<%= pesan.tipe %> alert-dismissible fade show shadow-sm" role="alert">
+        <%= pesan.teks %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      </div>
+    <% } %>
+
+    <!-- Ringkasan Singkat Panel Admin -->
+    <section class="row g-3 mb-4" aria-label="Ringkasan Admin">
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Total Jenis Barang</div>
+          <div class="angka"><%= ringkasan.totalJenisBarang %></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Unit Tersedia</div>
+          <div class="angka"><%= ringkasan.totalUnitTersedia %></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Transaksi Aktif</div>
+          <div class="angka"><%= transaksiAktif.length %></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Total Mengantre</div>
+          <div class="angka"><%= ringkasan.totalPengantre %></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- BAGIAN 1: TRANSAKSI AKTIF & PENGEMBALIAN                    -->
+    <!-- =========================================================== -->
+    <section class="card shadow-sm border-0 mb-4" id="bagian-transaksi">
+      <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <span class="fs-5">1. Transaksi Aktif &amp; Pengembalian Barang</span>
+          <div class="small text-muted fw-normal">
+            Pengembalian barang otomatis memicu <strong>Dequeue FIFO</strong> jika ada peminjam yang mengantre.
+          </div>
+        </div>
+        <span class="badge bg-success"><%= transaksiAktif.length %> transaksi aktif</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID Transaksi</th>
+              <th>Peminjam</th>
+              <th>Barang</th>
+              <th>Tgl Pinjam &amp; Kondisi Awal</th>
+              <th>Status</th>
+              <th>Tindak Lanjut Admin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (transaksiAktif.length === 0) { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  Tidak ada barang yang sedang dipinjam maupun menunggu pengambilan.
+                </td>
+              </tr>
+            <% } else { %>
+              <% transaksiAktif.forEach(function(trx) { %>
+                <tr>
+                  <td class="fw-semibold text-nowrap"><%= trx.idTransaksi %></td>
+                  <td>
+                    <div class="fw-semibold"><%= trx.namaPeminjam %></div>
+                    <div class="small text-muted"><%= trx.identitas %></div>
+                    <div class="small text-muted">Tujuan: <%= trx.tujuan %></div>
+                  </td>
+                  <td>
+                    <div class="fw-semibold"><%= trx.namaBarang %></div>
+                    <div class="small text-muted"><%= trx.idBarang %></div>
+                  </td>
+                  <td class="small">
+                    <div>Pinjam: <strong><%= trx.tanggalPinjam %></strong></div>
+                    <div>Kondisi awal: <%= trx.kondisiSebelum %></div>
+                  </td>
+                  <td class="text-nowrap">
+                    <% if (trx.status === 'diproses') { %>
+                      <span class="badge bg-warning text-dark">Diproses (Siap Diambil)</span>
+                    <% } else { %>
+                      <span class="badge bg-primary">Dipinjam</span>
+                    <% } %>
+                  </td>
+                  <td style="min-width: 280px;">
+                    <% if (trx.status === 'diproses') { %>
+                      <form method="POST" action="/admin/transaksi/serahkan/<%= encodeURIComponent(trx.idTransaksi) %>">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                          Konfirmasi Diambil
+                        </button>
+                      </form>
+                    <% } else { %>
+                      <form method="POST" action="/admin/transaksi/kembali/<%= encodeURIComponent(trx.idTransaksi) %>" class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-6">
+                          <input
+                            type="text"
+                            name="kondisiSesudah"
+                            class="form-control form-control-sm"
+                            placeholder="Kondisi sesudah (misal: Baik)"
+                            value="<%= trx.kondisiSebelum %>"
+                            required
+                          >
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <input
+                            type="date"
+                            name="tanggalKembali"
+                            class="form-control form-control-sm"
+                            value="<%= tanggalDefault %>"
+                            required
+                          >
+                        </div>
+                        <div class="col-12">
+                          <button type="submit" class="btn btn-success btn-sm w-100">
+                            Proses Pengembalian
+                          </button>
+                        </div>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- BAGIAN 2: MANAJEMEN DATA BARANG (CRUD)                      -->
+    <!-- =========================================================== -->
+    <section class="card shadow-sm border-0 mb-4" id="bagian-barang">
+      <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center">
+        <span class="fs-5">2. Manajemen Data Barang (CRUD)</span>
+        <span class="badge bg-success"><%= daftarBarang.length %> item</span>
+      </div>
+
+      <div class="card-body border-bottom bg-white">
+        <h2 class="h6 fw-bold text-success mb-3">Tambah Barang Baru</h2>
+        <form method="POST" action="/admin/barang/tambah" class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="tambahNama" class="form-label small fw-semibold mb-1">Nama Barang</label>
+            <input type="text" id="tambahNama" name="nama" class="form-control" placeholder="Contoh: Mikrofon Wireless" required>
+          </div>
+          <div class="col-12 col-md-3">
+            <label for="tambahKategori" class="form-label small fw-semibold mb-1">Kategori</label>
+            <select id="tambahKategori" name="kategori" class="form-select" required>
+              <option value="">-- Pilih Kategori --</option>
+              <% kategoriList.forEach(function(kat) { %>
+                <option value="<%= kat %>"><%= kat %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label for="tambahStok" class="form-label small fw-semibold mb-1">Stok Total</label>
+            <input type="number" id="tambahStok" name="stokTotal" class="form-control" min="0" value="1" required>
+          </div>
+          <div class="col-6 col-md-2">
+            <label for="tambahKondisi" class="form-label small fw-semibold mb-1">Kondisi</label>
+            <input type="text" id="tambahKondisi" name="kondisi" class="form-control" value="Baik" required>
+          </div>
+          <div class="col-12 col-md-1 d-grid">
+            <button type="submit" class="btn btn-success">Tambah</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th>Stok (Tersedia / Total)</th>
+              <th>Kondisi</th>
+              <th>Status</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (daftarBarang.length === 0) { %>
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">Belum ada data barang.</td>
+              </tr>
+            <% } else { %>
+              <% daftarBarang.forEach(function(barang) { %>
+                <tr>
+                  <td class="fw-semibold text-nowrap"><%= barang.id %></td>
+                  <td class="fw-semibold"><%= barang.nama %></td>
+                  <td class="small text-muted"><%= barang.kategori %></td>
+                  <td class="text-nowrap"><strong><%= barang.stokTersedia %></strong> / <%= barang.stokTotal %></td>
+                  <td><%= barang.kondisi %></td>
+                  <td>
+                    <% if (barang.status === 'Tersedia') { %>
+                      <span class="badge bg-success">Tersedia</span>
+                    <% } else { %>
+                      <span class="badge bg-danger">Habis</span>
+                    <% } %>
+                  </td>
+                  <td class="text-center text-nowrap">
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm btn-ubah-barang"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalUbahBarang"
+                      data-id="<%= barang.id %>"
+                      data-nama="<%= barang.nama %>"
+                      data-kategori="<%= barang.kategori %>"
+                      data-stok="<%= barang.stokTotal %>"
+                      data-kondisi="<%= barang.kondisi %>"
+                    >
+                      Ubah
+                    </button>
+                    <form
+                      method="POST"
+                      action="/admin/barang/hapus/<%= encodeURIComponent(barang.id) %>"
+                      class="d-inline form-hapus-barang"
+                      data-nama="<%= barang.nama %>"
+                    >
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- BAGIAN 3: PANTAUAN ANTREAN (QUEUE FIFO)                     -->
+    <!-- =========================================================== -->
+    <section class="card shadow-sm border-0" id="bagian-antrean">
+      <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center">
+        <span class="fs-5">3. Pantauan Antrean (Queue FIFO)</span>
+        <span class="badge bg-warning text-dark"><%= ringkasan.totalPengantre %> total pengantre</span>
+      </div>
+      <div class="card-body">
+        <% if (daftarAntrean.length === 0) { %>
+          <p class="text-muted text-center mb-0 py-2">
+            Belum ada antrean aktif pada barang mana pun.
+          </p>
+        <% } else { %>
+          <div class="row g-3">
+            <% daftarAntrean.forEach(function(item) { %>
+              <div class="col-12 col-lg-6">
+                <div class="card border h-100">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong><%= item.namaBarang %></strong>
+                      <span class="text-muted small">(<%= item.idBarang %>)</span>
+                    </div>
+                    <span class="badge bg-warning text-dark"><%= item.jumlah %> orang mengantre</span>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Urutan</th>
+                          <th>Peminjam</th>
+                          <th>Tujuan</th>
+                          <th>Tgl Daftar</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% item.daftar.forEach(function(pengantre, idx) { %>
+                          <tr class="<%= idx === 0 ? 'table-success' : '' %>">
+                            <td class="fw-semibold text-nowrap">
+                              #<%= idx + 1 %>
+                              <% if (idx === 0) { %>
+                                <span class="badge bg-success ms-1">Terdepan (Peek)</span>
+                              <% } %>
+                            </td>
+                            <td>
+                              <div class="fw-semibold"><%= pengantre.namaPeminjam %></div>
+                              <div class="small text-muted"><%= pengantre.identitas %></div>
+                            </td>
+                            <td class="small"><%= pengantre.tujuan %></td>
+                            <td class="small text-nowrap"><%= pengantre.tanggalDaftar %></td>
+                          </tr>
+                        <% }); %>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Ubah Barang -->
+  <div class="modal fade" id="modalUbahBarang" tabindex="-1" aria-labelledby="judulModalUbah" aria-hidden="true">
+    <div class="modal-dialog">
+      <form method="POST" action="/admin/barang/ubah/" id="formUbahBarang" class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="judulModalUbah">Ubah Data Barang</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body row g-3">
+          <div class="col-12">
+            <label for="ubahKode" class="form-label small fw-semibold">Kode Barang</label>
+            <input type="text" id="ubahKode" class="form-control bg-light" readonly>
+          </div>
+          <div class="col-12">
+            <label for="ubahNama" class="form-label small fw-semibold">Nama Barang</label>
+            <input type="text" id="ubahNama" name="nama" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <label for="ubahKategori" class="form-label small fw-semibold">Kategori</label>
+            <select id="ubahKategori" name="kategori" class="form-select" required>
+              <% kategoriList.forEach(function(kat) { %>
+                <option value="<%= kat %>"><%= kat %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="ubahStok" class="form-label small fw-semibold">Stok Total</label>
+            <input type="number" id="ubahStok" name="stokTotal" class="form-control" min="0" required>
+          </div>
+          <div class="col-6">
+            <label for="ubahKondisi" class="form-label small fw-semibold">Kondisi</label>
+            <input type="text" id="ubahKondisi" name="kondisi" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const formUbah = document.getElementById('formUbahBarang');
+      const ubahKode = document.getElementById('ubahKode');
+      const ubahNama = document.getElementById('ubahNama');
+      const ubahKategori = document.getElementById('ubahKategori');
+      const ubahStok = document.getElementById('ubahStok');
+      const ubahKondisi = document.getElementById('ubahKondisi');
+
+      document.querySelectorAll('.btn-ubah-barang').forEach(function (tombol) {
+        tombol.addEventListener('click', function () {
+          const id = tombol.dataset.id;
+          formUbah.action = '/admin/barang/ubah/' + encodeURIComponent(id);
+          ubahKode.value = id;
+          ubahNama.value = tombol.dataset.nama || '';
+          ubahKategori.value = tombol.dataset.kategori || '';
+          ubahStok.value = tombol.dataset.stok || '0';
+          ubahKondisi.value = tombol.dataset.kondisi || '';
+        });
+      });
+
+      document.querySelectorAll('.form-hapus-barang').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+          const nama = form.dataset.nama || 'barang ini';
+          if (!confirm('Yakin ingin menghapus "' + nama + '" beserta antreannya?')) {
+            e.preventDefault();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

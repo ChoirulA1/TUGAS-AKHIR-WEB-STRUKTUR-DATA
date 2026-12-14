@@ -1,0 +1,51 @@
+/* Warna khas organisasi: hijau Muhammadiyah & putih */
+:root {
+  --hijau-utama: #1B5E20;
+  --hijau-muda: #2E7D32;
+  --hijau-pucat: #E8F5E9;
+  --putih: #FFFFFF;
+  --bs-success: #1B5E20;
+  --bs-success-rgb: 27, 94, 32;
+}
+
+body { background-color: #F8F9FA; }
+
+.navbar.bg-success { background-color: var(--hijau-utama) !important; }
+
+.btn-success { background-color: var(--hijau-utama); border-color: var(--hijau-utama); }
+.btn-success:hover, .btn-success:focus { background-color: var(--hijau-muda); border-color: var(--hijau-muda); }
+
+/* Kartu ringkasan dashboard */
+.kartu-ringkasan {
+  background: var(--putih);
+  border: none;
+  border-left: 5px solid var(--hijau-utama);
+  border-radius: .75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.kartu-ringkasan:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0, 0, 0, .1); }
+.kartu-ringkasan .label { font-size: .85rem; color: #6c757d; text-transform: uppercase; letter-spacing: .5px; }
+.kartu-ringkasan .angka { font-size: 2rem; font-weight: 700; color: var(--hijau-utama); line-height: 1.2; }
+
+.card { border-radius: .75rem; }
+.card-header.bg-hijau { background-color: var(--hijau-pucat); color: var(--hijau-utama); font-weight: 600; }
+
+/* Tabel responsif */
+.table-responsive { border-radius: .5rem; background: var(--putih); }
+.table thead th {
+  background-color: var(--hijau-utama);
+  color: var(--putih);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.table td { vertical-align: middle; }
+.table-hover tbody tr:hover { background-color: var(--hijau-pucat); }
+
+/* Layar ponsel */
+@media (max-width: 576px) {
+  .kartu-ringkasan .angka { font-size: 1.5rem; }
+  .table { font-size: .85rem; }
+  .table td, .table th { padding: .4rem .5rem; }
+  .table .btn-sm { padding: .2rem .45rem; font-size: .75rem; }
+}

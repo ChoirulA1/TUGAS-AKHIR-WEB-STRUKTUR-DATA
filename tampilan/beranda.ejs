@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= judul %> - Inventaris Sarana Dakwah</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="bg-light">
+
+  <!-- Navbar Utama -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm mb-4">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">Inventaris Sarana Dakwah</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarUtama" aria-controls="navbarUtama" aria-expanded="false" aria-label="Buka navigasi">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarUtama">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold" aria-current="page" href="/">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/pinjam">Ajukan Pinjam</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/riwayat">Riwayat Transaksi</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center">
+          <a href="/admin" class="btn btn-outline-light btn-sm fw-semibold">Panel Admin</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+
+    <!-- Pesan Umpan Balik (Flash Alert) -->
+    <% if (pesan) { %>
+      <div class="alert alert-<%= pesan.tipe %> alert-dismissible fade show shadow-sm" role="alert">
+        <%= pesan.teks %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      </div>
+    <% } %>
+
+    <!-- 4 Kartu Ringkasan Dashboard -->
+    <section class="row g-3 mb-4" aria-label="Ringkasan Dashboard">
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Total Jenis Barang</div>
+          <div class="angka"><%= ringkasan.totalJenisBarang %></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Unit Tersedia</div>
+          <div class="angka"><%= ringkasan.totalUnitTersedia %></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Sedang Dipinjam</div>
+          <div class="angka"><%= ringkasan.totalSedangDipinjam %></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card kartu-ringkasan p-3 h-100">
+          <div class="label mb-1">Peminjam dalam Antrean</div>
+          <div class="angka"><%= ringkasan.totalPengantre %></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bar Pencarian & Filter Kategori (Operasi Array) -->
+    <section class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <form method="GET" action="/" class="row g-2 align-items-end">
+          <div class="col-12 col-md-5">
+            <label for="inputKataKunci" class="form-label small fw-semibold text-muted mb-1">Cari Nama Barang</label>
+            <input
+              type="text"
+              id="inputKataKunci"
+              name="q"
+              class="form-control"
+              placeholder="Contoh: Proyektor, Tenda, Sound System..."
+              value="<%= filter.q %>"
+            >
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="selectKategori" class="form-label small fw-semibold text-muted mb-1">Kategori Kegiatan</label>
+            <select id="selectKategori" name="kategori" class="form-select">
+              <option value="">Semua Kategori</option>
+              <% kategoriList.forEach(function(kat) { %>
+                <option value="<%= kat %>" <%= filter.kategori === kat ? 'selected' : '' %>><%= kat %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-success flex-grow-1">Cari</button>
+            <a href="/" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tabel Katalog Inventaris -->
+    <section class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-hijau d-flex justify-content-between align-items-center py-3">
+        <span>Katalog Inventaris Sarana &amp; Prasarana</span>
+        <span class="badge bg-success"><%= daftarBarang.length %> barang</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th>Stok (Tersedia / Total)</th>
+              <th>Kondisi</th>
+              <th>Status</th>
+              <th>Jumlah Antrean</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (daftarBarang.length === 0) { %>
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                  Tidak ada barang yang cocok dengan kata kunci atau kategori yang dipilih.
+                </td>
+              </tr>
+            <% } else { %>
+              <% daftarBarang.forEach(function(barang) { 
+                const infoAntrean = antreanPerBarang[barang.id] || { jumlah: 0, terdepan: null };
+              %>
+                <tr>
+                  <td class="fw-semibold text-nowrap"><%= barang.id %></td>
+                  <td class="fw-semibold"><%= barang.nama %></td>
+                  <td><span class="small text-muted"><%= barang.kategori %></span></td>
+                  <td class="text-nowrap">
+                    <strong><%= barang.stokTersedia %></strong> / <%= barang.stokTotal %>
+                  </td>
+                  <td><%= barang.kondisi %></td>
+                  <td>
+                    <% if (barang.status === 'Tersedia') { %>
+                      <span class="badge bg-success">Tersedia</span>
+                    <% } else { %>
+                      <span class="badge bg-danger">Habis</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (infoAntrean.jumlah > 0) { %>
+                      <span class="badge bg-warning text-dark"><%= infoAntrean.jumlah %> orang</span>
+                      <% if (infoAntrean.terdepan) { %>
+                        <div class="small text-muted mt-1">
+                          Terdepan: <strong><%= infoAntrean.terdepan.namaPeminjam %></strong>
+                        </div>
+                      <% } %>
+                    <% } else { %>
+                      <span class="text-muted small">0</span>
+                    <% } %>
+                  </td>
+                  <td class="text-center text-nowrap">
+                    <% if (barang.stokTersedia > 0) { %>
+                      <a href="/pinjam?barang=<%= encodeURIComponent(barang.id) %>" class="btn btn-success btn-sm">Pinjam</a>
+                    <% } else { %>
+                      <a href="/pinjam?barang=<%= encodeURIComponent(barang.id) %>" class="btn btn-warning btn-sm fw-semibold">Masuk Antrean</a>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bagian Informasi Antrean Aktif (Queue FIFO & Peek) -->
+    <section class="card shadow-sm border-0">
+      <div class="card-header bg-hijau d-flex justify-content-between align-items-center py-3">
+        <span>Informasi Antrean Aktif (Prinsip FIFO)</span>
+        <span class="badge bg-warning text-dark"><%= ringkasan.totalPengantre %> total pengantre</span>
+      </div>
+      <div class="card-body">
+        <% if (daftarAntreanAktif.length === 0) { %>
+          <p class="text-muted mb-0 text-center py-2">
+            Saat ini belum ada peminjam yang mengantre. Seluruh pengajuan untuk barang berstok tersedia akan langsung diproses.
+          </p>
+        <% } else { %>
+          <div class="row g-3">
+            <% daftarAntreanAktif.forEach(function(item) { %>
+              <div class="col-12 col-lg-6">
+                <div class="card border h-100">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong><%= item.namaBarang %></strong>
+                      <span class="text-muted small">(<%= item.idBarang %>)</span>
+                    </div>
+                    <span class="badge bg-warning text-dark"><%= item.jumlah %> antrean</span>
+                  </div>
+                  <div class="card-body p-0">
+                    <% if (item.terdepan) { %>
+                      <div class="p-3 bg-success bg-opacity-10 border-bottom">
+                        <div class="small text-success fw-semibold mb-1">
+                          Urutan Terdepan (Peek Queue)
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                          <div>
+                            <span class="fw-bold"><%= item.terdepan.namaPeminjam %></span>
+                            <span class="text-muted small">(<%= item.terdepan.identitas %>)</span>
+                          </div>
+                          <span class="badge bg-success">Siap Diproses Berikutnya</span>
+                        </div>
+                      </div>
+                    <% } %>
+                    <div class="table-responsive">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th style="width: 70px;">Posisi</th>
+                            <th>Peminjam</th>
+                            <th>Tujuan</th>
+                            <th>Tgl Daftar</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <% item.daftar.forEach(function(pengantre, idx) { %>
+                            <tr class="<%= idx === 0 ? 'table-success' : '' %>">
+                              <td class="fw-semibold">
+                                #<%= idx + 1 %>
+                                <% if (idx === 0) { %>
+                                  <span class="badge bg-success ms-1">Peek</span>
+                                <% } %>
+                              </td>
+                              <td>
+                                <div class="fw-semibold"><%= pengantre.namaPeminjam %></div>
+                                <div class="small text-muted"><%= pengantre.identitas %></div>
+                              </td>
+                              <td class="small"><%= pengantre.tujuan %></td>
+                              <td class="small text-nowrap"><%= pengantre.tanggalDaftar %></td>
+                            </tr>
+                          <% }); %>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

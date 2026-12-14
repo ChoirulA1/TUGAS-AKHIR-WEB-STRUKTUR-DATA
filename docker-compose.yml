@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    container_name: peminjaman-sarana
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/sarana.db
+    volumes:
+      - sarana_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sarana_data:
