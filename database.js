@@ -1,16 +1,6 @@
 /**
  * database.js
- * ---------------------------------------------------------------
- * Lapisan penyimpanan persisten (SQLite) memakai better-sqlite3.
- * Seluruh operasi berjalan SYNCHRONOUS (tanpa async/await) agar
- * alur kode mudah dibaca dan dianalisis.
- *
- * Catatan penting (sesuai PRD):
- * SQLite HANYA dipakai untuk menyimpan data (load on startup &
- * save on change). Pencarian, filter, dan antrean tetap dikerjakan
- * oleh struktur data manual (Array, Struct, Queue) di folder
- * struktur-data/. Karena itu di sini tidak ada query pencarian.
- * ---------------------------------------------------------------
+ * Koneksi SQLite (better-sqlite3) dan helper load/save data secara synchronous.
  */
 
 const fs = require('fs');
@@ -172,10 +162,7 @@ const stmt = {
      WHERE id_transaksi = ?
   `),
 
-  // antrean
-  // ORDER BY id_antrean hanya untuk mengembalikan urutan masuk yang tersimpan,
-  // supaya Queue di memori bisa dibangun ulang sesuai FIFO. Operasi antrean
-  // (enqueue/dequeue/peek) tetap dikerjakan oleh class Queue.
+  // Urutkan berdasarkan id_antrean agar antrean dimuat ulang sesuai urutan masuk
   semuaAntrean: db.prepare('SELECT * FROM antrean ORDER BY id_antrean'),
   tambahAntrean: db.prepare(`
     INSERT INTO antrean (id_barang, nama_peminjam, identitas, tujuan, tanggal_daftar)

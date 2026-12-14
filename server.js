@@ -1,13 +1,6 @@
 /**
  * server.js
- * ---------------------------------------------------------------
- * Entry point aplikasi web Express + EJS.
- *
- * Seluruh operasi bisnis (pencarian Array, Struct transaksi, dan
- * Queue antrean FIFO) didelegasikan ke struktur-data/kelola-data.js.
- * File ini hanya menangani HTTP request/response, validasi awal,
- * pesan notifikasi via query string, dan rendering template EJS di ./tampilan.
- * ---------------------------------------------------------------
+ * Pengaturan Express, rute publik, dan rute admin.
  */
 
 const path = require('path');
@@ -57,7 +50,7 @@ function tanggalHariIni() {
   return `${d.getFullYear()}-${bulan}-${hari}`;
 }
 
-/** Mengumpulkan daftar antrean aktif dari semua Queue yang tidak kosong. */
+/** Mengumpulkan daftar antrean yang sedang aktif untuk tiap barang. */
 function kumpulkanAntreanAktif() {
   const hasil = [];
   for (const barang of kelolaData.daftarBarang) {
@@ -81,10 +74,7 @@ function kumpulkanAntreanAktif() {
 // ===============================================================
 
 /**
- * GET /
- * Halaman Beranda: menampilkan ringkasan dashboard, filter & pencarian
- * barang pada Array, jumlah antrean tiap barang, dan daftar antrean aktif
- * (termasuk urutan terdepan dari queue.peek()).
+ * GET / - Halaman Beranda
  */
 app.get('/', (req, res) => {
   const q = String(req.query.q || '').trim();
@@ -174,7 +164,7 @@ function prosesFormPinjam(req, res) {
         res,
         '/',
         'success',
-        `Peminjaman "${namaBarang}" disetujui (ID Transaksi: ${hasil.data.idTransaksi}). Harap jaga amanah dan kondisi barang.`
+        `Peminjaman "${namaBarang}" disetujui (ID Transaksi: ${hasil.data.idTransaksi}).`
       );
     }
 
@@ -182,7 +172,7 @@ function prosesFormPinjam(req, res) {
       res,
       '/',
       'warning',
-      `Stok "${namaBarang}" sedang habis. Pengajuan atas nama ${hasil.data.namaPeminjam} masuk ke antrean FIFO urutan ke-${hasil.posisi}.`
+      `Stok "${namaBarang}" sedang habis. Pengajuan atas nama ${hasil.data.namaPeminjam} masuk ke antrean urutan ke-${hasil.posisi}.`
     );
   } catch (err) {
     const barangTerpilih = idBarang ? kelolaData.cariBarangById(idBarang) : null;

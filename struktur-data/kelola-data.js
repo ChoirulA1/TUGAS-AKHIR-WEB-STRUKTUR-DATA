@@ -1,25 +1,7 @@
 /**
  * struktur-data/kelola-data.js
- * ---------------------------------------------------------------
- * Pusat logika aplikasi. Seluruh data "hidup" di memori dalam
- * tiga struktur data utama:
- *
- *   1. ARRAY  this.daftarBarang       -> Array of StructBarang
- *   2. ARRAY  this.riwayatPeminjaman  -> Array of StructPeminjaman
- *   3. QUEUE  this.antreanPerBarang   -> { idBarang: Queue berisi StructAntrean }
- *
- * Aturan penting (sesuai PRD):
- *   - Pencarian, filter, dan perhitungan dikerjakan dengan perulangan /
- *     method Array di memori, BUKAN query SQL (WHERE / ORDER BY).
- *   - SQLite (database.js) hanya penyimpanan persisten:
- *     dimuat sekali saat server menyala, lalu disimpan setiap ada perubahan.
- *
- * Penanganan kesalahan:
- *   - Input tidak valid -> melempar Error berisi pesan ramah (bahasa Indonesia)
- *     yang bisa langsung ditampilkan di halaman web (try/catch di server.js).
- *   - Jika penyimpanan ke SQLite gagal, transaksi database otomatis di-rollback
- *     dan state memori dimuat ulang dari database agar keduanya tetap sama.
- * ---------------------------------------------------------------
+ * Pengelolaan daftar barang, riwayat peminjaman, dan antrean di memori
+ * yang disinkronkan dengan SQLite.
  */
 
 const database = require('../database');
@@ -345,7 +327,6 @@ class KelolaData {
    * - Stok tersedia = 0 : masuk antrean FIFO -> { tipe: 'antre', posisi, data }
    */
   ajukanPeminjaman({ namaPeminjam, identitas, idBarang, tujuan, tanggalPinjam } = {}) {
-    // Validasi identitas & tujuan (nilai Amanah)
     const nama = wajibTeks(namaPeminjam, 'Nama peminjam');
     const ident = wajibTeks(identitas, 'NIM / Asal organisasi');
     const tuj = wajibTeks(tujuan, 'Tujuan penggunaan');
@@ -362,7 +343,7 @@ class KelolaData {
 
         const transaksi = new StructPeminjaman(
           this._buatIdTransaksi(), nama, ident, barang.id, tuj, tanggal,
-          barang.kondisi, // kondisi sebelum = kondisi barang saat ini (nilai Kejujuran)
+          barang.kondisi,
           'dipinjam'
         );
         this.riwayatPeminjaman.push(transaksi);

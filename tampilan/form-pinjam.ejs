@@ -54,8 +54,7 @@
           </div>
           <div class="card-body p-4">
             <p class="text-muted small mb-4">
-              Lengkapi identitas dan tujuan penggunaan dengan jujur sebagai wujud <strong>Amanah</strong>.
-              Jika stok barang sedang habis, pengajuan Anda otomatis dicatat ke dalam <strong>Antrean FIFO</strong>.
+              Isi data peminjaman dengan lengkap. Jika stok barang sedang habis, pengajuan Anda otomatis masuk ke daftar antrean.
             </p>
 
             <form method="POST" action="/pinjam" class="row g-3">
@@ -82,7 +81,7 @@
                   <% }); %>
                 </select>
 
-                <!-- Catatan Interaktif Status Stok / FIFO -->
+                <!-- Info Stok Barang -->
                 <div id="infoStokBarang" class="mt-2 d-none" role="status"></div>
               </div>
 
@@ -206,10 +205,10 @@
             tebal,
             'Pengajuan untuk ',
             miring,
-            ' akan otomatis masuk ke antrean FIFO dan diproses sesuai urutan saat barang dikembalikan.'
+            ' akan masuk ke daftar antrean dan diproses sesuai urutan saat barang dikembalikan.'
           );
           btnSubmit.className = 'btn btn-warning fw-semibold px-4';
-          btnSubmit.textContent = 'Daftar Antrean (FIFO)';
+          btnSubmit.textContent = 'Masuk Antrean';
         } else {
           infoBox.className = 'alert alert-success py-2 px-3 small mb-0 mt-2';
           tebal.textContent = 'Barang tersedia (' + stok + ' / ' + total + ' unit). ';

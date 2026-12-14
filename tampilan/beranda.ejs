@@ -73,7 +73,7 @@
       </div>
     </section>
 
-    <!-- Bar Pencarian & Filter Kategori (Operasi Array) -->
+    <!-- Pencarian & Filter -->
     <section class="card shadow-sm border-0 mb-4">
       <div class="card-body">
         <form method="GET" action="/" class="row g-2 align-items-end">
@@ -178,10 +178,10 @@
       </div>
     </section>
 
-    <!-- Bagian Informasi Antrean Aktif (Queue FIFO & Peek) -->
+    <!-- Daftar Antrean -->
     <section class="card shadow-sm border-0">
       <div class="card-header bg-hijau d-flex justify-content-between align-items-center py-3">
-        <span>Informasi Antrean Aktif (Prinsip FIFO)</span>
+        <span>Daftar Antrean Aktif</span>
         <span class="badge bg-warning text-dark"><%= ringkasan.totalPengantre %> total pengantre</span>
       </div>
       <div class="card-body">
@@ -205,7 +205,7 @@
                     <% if (item.terdepan) { %>
                       <div class="p-3 bg-success bg-opacity-10 border-bottom">
                         <div class="small text-success fw-semibold mb-1">
-                          Urutan Terdepan (Peek Queue)
+                          Antrean Terdepan
                         </div>
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                           <div>
@@ -232,7 +232,7 @@
                               <td class="fw-semibold">
                                 #<%= idx + 1 %>
                                 <% if (idx === 0) { %>
-                                  <span class="badge bg-success ms-1">Peek</span>
+                                  <span class="badge bg-success ms-1">Terdepan</span>
                                 <% } %>
                               </td>
                               <td>

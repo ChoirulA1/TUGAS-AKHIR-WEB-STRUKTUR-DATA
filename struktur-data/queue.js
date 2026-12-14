@@ -1,19 +1,6 @@
 /**
  * struktur-data/queue.js
- * ---------------------------------------------------------------
- * Implementasi manual struktur data QUEUE (antrean) dengan prinsip
- * FIFO (First In, First Out): peminjam yang pertama masuk antrean
- * adalah yang pertama dilayani. Ini mewujudkan nilai Ta'awun & Adil,
- * yaitu pelayanan sesuai urutan tanpa pilih kasih.
- *
- * Setiap barang memiliki satu instance Queue sendiri yang berisi
- * objek StructAntrean (lihat struktur-data/kelola-data.js).
- *
- * Ilustrasi:
- *   depan (front)                      belakang (rear)
- *   [ Peminjam A ] [ Peminjam B ] [ Peminjam C ]
- *        ^ dequeue / peek               ^ enqueue
- * ---------------------------------------------------------------
+ * Implementasi antrean (Queue) dengan aturan pertama masuk, pertama keluar.
  */
 
 class Queue {

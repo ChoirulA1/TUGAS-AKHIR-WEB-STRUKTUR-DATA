@@ -9,7 +9,7 @@
 </head>
 <body class="bg-light">
 
-  <!-- Navbar Utama (Konsisten dengan Halaman Publik, Panel Admin Aktif) -->
+  <!-- Navbar Utama -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm mb-4">
     <div class="container">
       <a class="navbar-brand fw-bold" href="/">Inventaris Sarana Dakwah</a>
@@ -73,15 +73,13 @@
       </div>
     </section>
 
-    <!-- =========================================================== -->
-    <!-- BAGIAN 1: TRANSAKSI AKTIF & PENGEMBALIAN                    -->
-    <!-- =========================================================== -->
+    <!-- Transaksi Aktif & Pengembalian -->
     <section class="card shadow-sm border-0 mb-4" id="bagian-transaksi">
       <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
-          <span class="fs-5">1. Transaksi Aktif &amp; Pengembalian Barang</span>
+          <span class="fs-5">Transaksi Aktif &amp; Pengembalian</span>
           <div class="small text-muted fw-normal">
-            Pengembalian barang otomatis memicu <strong>Dequeue FIFO</strong> jika ada peminjam yang mengantre.
+            Saat barang dikembalikan, peminjam pertama di antrean otomatis diproses.
           </div>
         </div>
         <span class="badge bg-success"><%= transaksiAktif.length %> transaksi aktif</span>
@@ -174,12 +172,10 @@
       </div>
     </section>
 
-    <!-- =========================================================== -->
-    <!-- BAGIAN 2: MANAJEMEN DATA BARANG (CRUD)                      -->
-    <!-- =========================================================== -->
+    <!-- Kelola Data Barang -->
     <section class="card shadow-sm border-0 mb-4" id="bagian-barang">
       <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center">
-        <span class="fs-5">2. Manajemen Data Barang (CRUD)</span>
+        <span class="fs-5">Kelola Data Barang</span>
         <span class="badge bg-success"><%= daftarBarang.length %> item</span>
       </div>
 
@@ -277,12 +273,10 @@
       </div>
     </section>
 
-    <!-- =========================================================== -->
-    <!-- BAGIAN 3: PANTAUAN ANTREAN (QUEUE FIFO)                     -->
-    <!-- =========================================================== -->
+    <!-- Daftar Antrean -->
     <section class="card shadow-sm border-0" id="bagian-antrean">
       <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center">
-        <span class="fs-5">3. Pantauan Antrean (Queue FIFO)</span>
+        <span class="fs-5">Daftar Antrean</span>
         <span class="badge bg-warning text-dark"><%= ringkasan.totalPengantre %> total pengantre</span>
       </div>
       <div class="card-body">
@@ -318,7 +312,7 @@
                             <td class="fw-semibold text-nowrap">
                               #<%= idx + 1 %>
                               <% if (idx === 0) { %>
-                                <span class="badge bg-success ms-1">Terdepan (Peek)</span>
+                                <span class="badge bg-success ms-1">Terdepan</span>
                               <% } %>
                             </td>
                             <td>
