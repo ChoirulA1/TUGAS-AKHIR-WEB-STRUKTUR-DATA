@@ -22,10 +22,10 @@ node server.js
 ```
 
 Buka browser dan akses:
-* **Beranda (Katalog & Antrean):** `http://localhost:3000`
-* **Formulir Peminjaman:** `http://localhost:3000/pinjam`
-* **Riwayat Transaksi:** `http://localhost:3000/riwayat`
-* **Panel Admin (Akses Langsung):** `http://localhost:3000/admin`
+* **Beranda (Katalog & Antrean):** `http://localhost:3132`
+* **Formulir Peminjaman:** `http://localhost:3132/pinjam`
+* **Riwayat Transaksi:** `http://localhost:3132/riwayat`
+* **Panel Admin (Akses Langsung):** `http://localhost:3132/admin`
 
 *(Atau jalankan langsung lewat Docker tanpa instalasi Node.js manual menggunakan `docker compose up -d --build` — lihat panduan lengkap di `README.md`.)*
 

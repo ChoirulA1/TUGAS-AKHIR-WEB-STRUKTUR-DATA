@@ -10,7 +10,7 @@ const kelolaData = require('./struktur-data/kelola-data');
 const { KATEGORI_BARANG } = require('./struktur-data/struct');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3132;
 
 // ===============================================================
 // KONFIGURASI EXPRESS, VIEW ENGINE & MIDDLEWARE UMUM

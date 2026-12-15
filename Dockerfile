@@ -23,11 +23,11 @@ RUN mkdir -p /app/data
 
 # Konfigurasi bawaan container
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=3132
 ENV DB_PATH=/app/data/sarana.db
 
 # Port aplikasi web Express
-EXPOSE 3000
+EXPOSE 3132
 
 # Jalankan server
 CMD ["node", "server.js"]

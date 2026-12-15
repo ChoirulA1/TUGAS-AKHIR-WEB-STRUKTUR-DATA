@@ -76,7 +76,7 @@ Penjelasan:
 docker build -t peminjaman-sarana .
 
 # 2. Jalankan container (dengan volume agar database SQLite tetap tersimpan)
-docker run -d --name peminjaman-sarana -p 3000:3000 -v sarana_data:/app/data peminjaman-sarana
+docker run -d --name peminjaman-sarana -p 3132:3132 -v sarana_data:/app/data peminjaman-sarana
 ```
 
 ---
@@ -85,10 +85,10 @@ docker run -d --name peminjaman-sarana -p 3000:3000 -v sarana_data:/app/data pem
 
 Setelah container berjalan, buka browser dan akses:
 
-- **Beranda (Katalog & Antrean):** http://localhost:3000
-- **Formulir Peminjaman:** http://localhost:3000/pinjam
-- **Riwayat Transaksi:** http://localhost:3000/riwayat
-- **Panel Admin (Akses Langsung):** http://localhost:3000/admin
+- **Beranda (Katalog & Antrean):** http://localhost:3132
+- **Formulir Peminjaman:** http://localhost:3132/pinjam
+- **Riwayat Transaksi:** http://localhost:3132/riwayat
+- **Panel Admin (Akses Langsung):** http://localhost:3132/admin
 
 > Pada saat pertama kali dijalankan, database otomatis terisi **6 data contoh** barang yang mewakili 4 kategori resmi kegiatan.
 
@@ -109,5 +109,5 @@ Setelah container berjalan, buka browser dan akses:
 ### Catatan Pemecahan Masalah Umum
 
 1. **Error `Cannot connect to the Docker daemon`:** Pastikan aplikasi **Docker Desktop** sudah dibuka dan selesai loading (**Engine running**).
-2. **Port `3000` sudah dipakai aplikasi lain:** Ubah pemetaan port di `docker-compose.yml` menjadi `"3001:3000"`, lalu jalankan `docker compose up -d` dan akses http://localhost:3001.
+2. **Port `3132` sudah dipakai aplikasi lain:** Ubah pemetaan port di `docker-compose.yml` menjadi `"3133:3132"`, lalu jalankan `docker compose up -d` dan akses http://localhost:3133.
 3. **Menjalankan tanpa Docker (Opsional):** Jika laptop sudah terpasang Node.js, cukup jalankan `npm install` lalu `npm start` (atau `node server.js`).
