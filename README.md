@@ -1,6 +1,6 @@
 # Sistem Informasi Inventaris & Peminjaman Sarana Dakwah
 
-Aplikasi web berbasis **Node.js**, **Express**, **EJS**, dan **SQLite (`better-sqlite3`)** yang mengimplementasikan struktur data **Array**, **Record/Struct**, dan **Queue (FIFO)** secara eksplisit di memori.
+Aplikasi web berbasis **Node.js**, **Express**, **EJS**, dan **SQLite (`better-sqlite3`)** yang mengimplementasikan struktur data **Array**, **Record/Struct**, **Queue (FIFO)**, dan **Weighted Bipartite Graph (Adjacency List)** secara eksplisit di memori.
 
 ---
 

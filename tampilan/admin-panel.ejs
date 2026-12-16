@@ -1,4 +1,18 @@
 <%- include('partials/header', { halamanAktif: 'admin' }) %>
+<%
+  const grafAktif = Boolean(
+    (typeof filterOrg !== 'undefined' && String(filterOrg).trim() !== '') ||
+    (typeof filterBarang !== 'undefined' && String(filterBarang).trim() !== '')
+  );
+  const graf = typeof dataGraf !== 'undefined' && dataGraf ? dataGraf : {
+    statistik: { totalOrganisasi: 0, totalBarangTerhubung: 0, totalEdgeUnik: 0, totalInteraksi: 0 },
+    daftarOrganisasi: [],
+    daftarBarangTerkait: [],
+    hasilFilterOrg: null,
+    hasilFilterBarang: null,
+  };
+  const warnaBadge = ['bg-success', 'bg-primary', 'bg-info text-dark', 'bg-warning text-dark', 'bg-secondary'];
+%>
 
   <main class="container pb-5">
 
@@ -38,7 +52,74 @@
       </div>
     </section>
 
-    <!-- Transaksi Aktif & Pengembalian -->
+    <!-- Navigasi Tab Panel Admin -->
+    <ul class="nav nav-tabs mb-4" id="tabAdmin" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link <%= !grafAktif ? 'active fw-semibold text-success' : 'text-secondary' %>"
+          id="tab-transaksi"
+          data-bs-toggle="tab"
+          data-bs-target="#pane-transaksi"
+          type="button"
+          role="tab"
+          aria-controls="pane-transaksi"
+          aria-selected="<%= !grafAktif ? 'true' : 'false' %>"
+        >
+          Transaksi Aktif
+          <span class="badge bg-success ms-1"><%= transaksiAktif.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link text-secondary"
+          id="tab-barang"
+          data-bs-toggle="tab"
+          data-bs-target="#pane-barang"
+          type="button"
+          role="tab"
+          aria-controls="pane-barang"
+          aria-selected="false"
+        >
+          Kelola Data Barang
+          <span class="badge bg-secondary ms-1"><%= daftarBarang.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link text-secondary"
+          id="tab-antrean"
+          data-bs-toggle="tab"
+          data-bs-target="#pane-antrean"
+          type="button"
+          role="tab"
+          aria-controls="pane-antrean"
+          aria-selected="false"
+        >
+          Daftar Antrean
+          <span class="badge bg-warning text-dark ms-1"><%= ringkasan.totalPengantre %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link <%= grafAktif ? 'active fw-semibold text-success' : 'text-secondary' %>"
+          id="tab-graf"
+          data-bs-toggle="tab"
+          data-bs-target="#pane-graf"
+          type="button"
+          role="tab"
+          aria-controls="pane-graf"
+          aria-selected="<%= grafAktif ? 'true' : 'false' %>"
+        >
+          Graf Keterkaitan
+          <span class="badge bg-primary ms-1"><%= graf.statistik.totalEdgeUnik %></span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="isiTabAdmin">
+
+    <!-- Tab 1: Transaksi Aktif & Pengembalian -->
+    <div class="tab-pane fade <%= !grafAktif ? 'show active' : '' %>" id="pane-transaksi" role="tabpanel" aria-labelledby="tab-transaksi" tabindex="0">
     <section class="card shadow-sm border-0 mb-4" id="bagian-transaksi">
       <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
@@ -136,8 +217,10 @@
         </table>
       </div>
     </section>
+    </div>
 
-    <!-- Kelola Data Barang -->
+    <!-- Tab 2: Kelola Data Barang -->
+    <div class="tab-pane fade" id="pane-barang" role="tabpanel" aria-labelledby="tab-barang" tabindex="0">
     <section class="card shadow-sm border-0 mb-4" id="bagian-barang">
       <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center">
         <span class="fs-5">Kelola Data Barang</span>
@@ -237,9 +320,11 @@
         </table>
       </div>
     </section>
+    </div>
 
-    <!-- Daftar Antrean -->
-    <section class="card shadow-sm border-0" id="bagian-antrean">
+    <!-- Tab 3: Daftar Antrean -->
+    <div class="tab-pane fade" id="pane-antrean" role="tabpanel" aria-labelledby="tab-antrean" tabindex="0">
+    <section class="card shadow-sm border-0 mb-4" id="bagian-antrean">
       <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center">
         <span class="fs-5">Daftar Antrean</span>
         <span class="badge bg-warning text-dark"><%= ringkasan.totalPengantre %> total pengantre</span>
@@ -298,6 +383,260 @@
         <% } %>
       </div>
     </section>
+    </div>
+
+    <!-- Tab 4: Graf Organisasi & Barang -->
+    <div class="tab-pane fade <%= grafAktif ? 'show active' : '' %>" id="pane-graf" role="tabpanel" aria-labelledby="tab-graf" tabindex="0">
+      <section class="card shadow-sm border-0 mb-4" id="bagian-graf">
+        <div class="card-header bg-hijau py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <span class="fs-5">Graf Organisasi &amp; Barang</span>
+            <div class="small text-muted fw-normal">
+              Pemetaan Weighted Bipartite Graph (Adjacency List) antara Unit Organisasi dan Barang Inventaris berdasarkan riwayat peminjaman.
+            </div>
+          </div>
+          <span class="badge bg-success"><%= graf.statistik.totalInteraksi %> total interaksi</span>
+        </div>
+
+        <div class="card-body">
+          <!-- 4 Kartu Statistik Graf -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+              <div class="card kartu-ringkasan p-3 h-100">
+                <div class="label mb-1">Jumlah Simpul Unit Organisasi</div>
+                <div class="angka"><%= graf.statistik.totalOrganisasi %></div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card kartu-ringkasan p-3 h-100">
+                <div class="label mb-1">Jumlah Simpul Barang Terhubung</div>
+                <div class="angka"><%= graf.statistik.totalBarangTerhubung %></div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card kartu-ringkasan p-3 h-100">
+                <div class="label mb-1">Total Jalur Relasi (Edge)</div>
+                <div class="angka"><%= graf.statistik.totalEdgeUnik %></div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card kartu-ringkasan p-3 h-100">
+                <div class="label mb-1">Total Frekuensi Peminjaman</div>
+                <div class="angka"><%= graf.statistik.totalInteraksi %></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kotak Penelusuran Simpul (Filter Neighbor) -->
+          <div class="card border bg-light mb-4">
+            <div class="card-body">
+              <h2 class="h6 fw-bold text-success mb-3">Penelusuran Simpul Tetangga (Filter Neighbor)</h2>
+              <form method="GET" action="/admin" class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                  <label for="filterOrg" class="form-label small fw-semibold text-muted mb-1">Unit Organisasi</label>
+                  <select id="filterOrg" name="filterOrg" class="form-select">
+                    <option value="">-- Semua Unit Organisasi --</option>
+                    <% graf.daftarOrganisasi.forEach(function(org) { %>
+                      <option
+                        value="<%= org.organisasi %>"
+                        <%= String(filterOrg || '').trim().toLowerCase() === org.kunciOrg ? 'selected' : '' %>
+                      >
+                        <%= org.organisasi %> (<%= org.totalPeminjaman %>x)
+                      </option>
+                    <% }); %>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="filterBarang" class="form-label small fw-semibold text-muted mb-1">Barang Inventaris</label>
+                  <select id="filterBarang" name="filterBarang" class="form-select">
+                    <option value="">-- Semua Barang --</option>
+                    <% daftarBarang.forEach(function(b) { %>
+                      <option value="<%= b.id %>" <%= String(filterBarang || '') === b.id ? 'selected' : '' %>>
+                        [<%= b.id %>] <%= b.nama %>
+                      </option>
+                    <% }); %>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4 d-flex gap-2">
+                  <button type="submit" class="btn btn-success flex-grow-1">Telusuri Relasi</button>
+                  <a href="/admin" class="btn btn-outline-secondary">Reset</a>
+                </div>
+              </form>
+
+              <% if (grafAktif) { %>
+                <div class="row g-3 mt-2">
+                  <% if (String(filterOrg || '').trim() !== '') { %>
+                    <div class="col-12 <%= String(filterBarang || '').trim() !== '' ? 'col-lg-6' : '' %>">
+                      <div class="card border-success h-100">
+                        <div class="card-header bg-success bg-opacity-10 fw-semibold text-success">
+                          Tetangga Barang untuk Organisasi: "<%= filterOrg %>"
+                        </div>
+                        <div class="card-body">
+                          <% if (!graf.hasilFilterOrg) { %>
+                            <p class="text-muted small mb-0">Organisasi ini belum memiliki riwayat peminjaman.</p>
+                          <% } else { %>
+                            <div class="small text-muted mb-2">
+                              Total peminjaman: <strong><%= graf.hasilFilterOrg.totalPeminjaman %>x</strong>
+                            </div>
+                            <ul class="list-group list-group-flush">
+                              <% graf.hasilFilterOrg.daftarBarang.forEach(function(brg, idx) { %>
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                  <div>
+                                    <span class="fw-semibold"><%= brg.namaBarang %></span>
+                                    <span class="text-muted small">(<%= brg.idBarang %>)</span>
+                                  </div>
+                                  <span class="badge <%= warnaBadge[idx % warnaBadge.length] %>"><%= brg.bobot %>x (<%= brg.persentase %>%)</span>
+                                </li>
+                              <% }); %>
+                            </ul>
+                          <% } %>
+                        </div>
+                      </div>
+                    </div>
+                  <% } %>
+
+                  <% if (String(filterBarang || '').trim() !== '') { %>
+                    <div class="col-12 <%= String(filterOrg || '').trim() !== '' ? 'col-lg-6' : '' %>">
+                      <div class="card border-primary h-100">
+                        <div class="card-header bg-primary bg-opacity-10 fw-semibold text-primary">
+                          Tetangga Organisasi untuk Barang: "<%= graf.hasilFilterBarang ? graf.hasilFilterBarang.namaBarang : filterBarang %>"
+                        </div>
+                        <div class="card-body">
+                          <% if (!graf.hasilFilterBarang || graf.hasilFilterBarang.daftarOrganisasi.length === 0) { %>
+                            <p class="text-muted small mb-0">Barang ini belum pernah dipinjam oleh unit organisasi mana pun.</p>
+                          <% } else { %>
+                            <div class="small text-muted mb-2">
+                              Total frekuensi dipinjam: <strong><%= graf.hasilFilterBarang.totalDipinjam %>x</strong>
+                            </div>
+                            <ul class="list-group list-group-flush">
+                              <% graf.hasilFilterBarang.daftarOrganisasi.forEach(function(org, idx) { %>
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                  <span class="fw-semibold"><%= org.organisasi %></span>
+                                  <span class="badge <%= warnaBadge[idx % warnaBadge.length] %>"><%= org.bobot %>x</span>
+                                </li>
+                              <% }); %>
+                            </ul>
+                          <% } %>
+                        </div>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Tabel Adjacency List: Unit Organisasi <-> Barang -->
+          <h2 class="h6 fw-bold text-success mb-2">Adjacency List (Unit Organisasi &harr; Barang)</h2>
+          <div class="table-responsive mb-4 border rounded">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Unit Organisasi (Vertex)</th>
+                  <th>Daftar Barang Dipinjam (Edge + Weight)</th>
+                  <th style="min-width: 220px;">Dominasi Penggunaan Sarana</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (graf.daftarOrganisasi.length === 0) { %>
+                  <tr>
+                    <td colspan="3" class="text-center text-muted py-4">
+                      Belum ada relasi peminjaman yang tercatat di graf.
+                    </td>
+                  </tr>
+                <% } else { %>
+                  <% graf.daftarOrganisasi.forEach(function(org) { %>
+                    <tr>
+                      <td class="fw-semibold text-nowrap">
+                        <div><%= org.organisasi %></div>
+                        <div class="small text-muted fw-normal">Total: <%= org.totalPeminjaman %>x</div>
+                      </td>
+                      <td>
+                        <div class="d-flex flex-wrap gap-1">
+                          <% org.daftarBarang.forEach(function(brg, idx) { %>
+                            <span class="badge <%= warnaBadge[idx % warnaBadge.length] %>">
+                              <%= brg.namaBarang %> (<%= brg.bobot %>x)
+                            </span>
+                          <% }); %>
+                        </div>
+                      </td>
+                      <td>
+                        <% org.daftarBarang.forEach(function(brg) { %>
+                          <div class="mb-1">
+                            <div class="d-flex justify-content-between small">
+                              <span><%= brg.namaBarang %></span>
+                              <span class="fw-semibold"><%= brg.persentase %>%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                              <div
+                                class="progress-bar bg-success"
+                                role="progressbar"
+                                style="width: <%= brg.persentase %>%;"
+                                aria-valuenow="<%= brg.persentase %>"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                              ></div>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tabel Pemetaan Sebaliknya: Barang <-> Unit Organisasi -->
+          <h2 class="h6 fw-bold text-success mb-2">Pemetaan Sebaliknya (Barang &harr; Unit Organisasi)</h2>
+          <div class="table-responsive border rounded">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Barang (Vertex)</th>
+                  <th>Kategori</th>
+                  <th>Total Dipinjam</th>
+                  <th>Unit Organisasi Peminjam (Edge + Weight)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (graf.daftarBarangTerkait.length === 0) { %>
+                  <tr>
+                    <td colspan="4" class="text-center text-muted py-4">Belum ada data barang.</td>
+                  </tr>
+                <% } else { %>
+                  <% graf.daftarBarangTerkait.forEach(function(brg) { %>
+                    <tr>
+                      <td>
+                        <div class="fw-semibold"><%= brg.namaBarang %></div>
+                        <div class="small text-muted"><%= brg.idBarang %></div>
+                      </td>
+                      <td class="small text-muted"><%= brg.kategori %></td>
+                      <td class="fw-semibold text-nowrap"><%= brg.totalDipinjam %>x</td>
+                      <td>
+                        <% if (brg.daftarOrganisasi.length === 0) { %>
+                          <span class="text-muted small fst-italic">Belum pernah dipinjam</span>
+                        <% } else { %>
+                          <div class="d-flex flex-wrap gap-1">
+                            <% brg.daftarOrganisasi.forEach(function(org, idx) { %>
+                              <span class="badge <%= warnaBadge[idx % warnaBadge.length] %>">
+                                <%= org.organisasi %> (<%= org.bobot %>x)
+                              </span>
+                            <% }); %>
+                          </div>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    </div><!-- /tab-content -->
 
   </main>
 

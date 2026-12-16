@@ -32,3 +32,9 @@
 
 ### 5. Fitur Riwayat Transaksi
 * Menampilkan seluruh data dari `Array` riwayat transaksi secara berurutan (terbaru di atas) sebagai bentuk transparansi dan pertanggungjawaban.
+
+### 6. Fitur Pemetaan Keterkaitan Organisasi & Barang (Weighted Bipartite Graph)
+* **Representasi Adjacency List Dua Arah (`GraphOrganisasiBarang`):** Memetakan vertex Unit Organisasi/Identitas peminjam dengan vertex Barang Inventaris beserta bobot (`weight`) frekuensi peminjaman pada `adjOrganisasi` dan `adjBarang` (lookup $O(1)$).
+* **Pembaruan Real-Time & Sinkronisasi:** Graf dibangun ulang dari seluruh riwayat transaksi saat startup maupun saat barang ditambah/dihapus (`bangunUlangGraf()`), serta langsung diperbarui setiap kali peminjaman disetujui (`ajukanPeminjaman()`) atau antrean terdepan diproses saat pengembalian (`prosesPengembalian()`).
+* **Statistik & Penelusuran Tetangga (Filter Neighbor):** Menampilkan 4 kartu statistik graf (*Simpul Unit Organisasi*, *Simpul Barang Terhubung*, *Total Jalur Relasi/Edge*, *Total Frekuensi Peminjaman*) serta filter spesifik untuk menelusuri barang yang dipinjam suatu organisasi (`?filterOrg=`) maupun organisasi yang meminjam suatu barang (`?filterBarang=`).
+* **Tabel Adjacency List & Pemetaan Sebaliknya:** Menampilkan daftar barang per organisasi (berupa badge berbobot + progress bar persentase dominasi penggunaan sarana) dan daftar organisasi peminjam per barang yang diurutkan dari frekuensi tertinggi.

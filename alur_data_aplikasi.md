@@ -11,7 +11,8 @@
 [kelola-data.js] ──► muatDariDatabase()
         ├──► Isi Array: this.daftarBarang (Array of StructBarang)
         ├──► Isi Array: this.riwayatPeminjaman (Array of StructPeminjaman)
-        └──► Isi Queue: this.antreanPerBarang[idBarang].enqueue(StructAntrean)
+        ├──► Isi Queue: this.antreanPerBarang[idBarang].enqueue(StructAntrean)
+        └──► Bangun Graph: bangunUlangGraf() ──► this.grafKeterkaitan (Vertex & Edge berbobot)
 ```
 
 ### 2. Alur Peminjaman & Antrean (Peminjam)
@@ -30,6 +31,7 @@
         │     3. Push ke this.riwayatPeminjaman (Array)
         │     4. Simpan ke SQLite dalam satu transaksi (tabel peminjaman & barang)
         │        via database.simpanPeminjamanLangsung()
+        │     5. Perbarui Graph: this.grafKeterkaitan.tambahEdge(identitas, idBarang)
         │
         └── (TIDAK: Stok == 0)
               1. Simpan data antrean ke SQLite via database.tambahAntrean()
@@ -65,6 +67,10 @@ Simpan ke SQLite dalam SATU transaksi via database.prosesPengembalian():
   update transaksi lama + hapus baris antrean (jika ada dequeue)
   + tambah transaksi "diproses" (jika ada) + update barang
   (jika salah satu gagal, semuanya dibatalkan / rollback)
+        │
+        ▼
+Jika ada transaksiBaru ("diproses"):
+  └──► Perbarui Graph: this.grafKeterkaitan.tambahEdge(transaksiBaru.identitas, idBarang)
 ```
 
 ### 4. Alur Konfirmasi Pengambilan Antrean (Admin)
@@ -77,4 +83,16 @@ Simpan ke SQLite dalam SATU transaksi via database.prosesPengembalian():
         ├──► 1. Validasi transaksi berstatus "diproses"
         ├──► 2. Update SQLite via database.ubahStatusPeminjaman(..., "dipinjam")
         └──► 3. Update status di StructPeminjaman menjadi "dipinjam"
+```
+
+### 5. Alur Analisis & Penelusuran Graf (Admin)
+```text
+[Panel Admin - Tab Graf Keterkaitan (GET /admin?filterOrg=...&filterBarang=...)]
+        │
+        ▼
+[kelola-data.js: getLaporanGraf(filterOrg, filterBarang)]
+        ├──► Ambil statistik graf via grafKeterkaitan.getStatistik()
+        ├──► Ambil adjacency list organisasi -> barang (+ persentase dominasi)
+        ├──► Ambil pemetaan sebaliknya barang -> organisasi (dari adjBarang)
+        └──► Jika filterOrg / filterBarang diisi, ambil detail simpul tetangga spesifik
 ```

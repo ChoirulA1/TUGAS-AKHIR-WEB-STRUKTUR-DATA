@@ -14,8 +14,11 @@ peminjaman-sarana/
 ├── struktur-data/
 │   ├── struct.js             # StructBarang, StructPeminjaman, StructAntrean & KATEGORI_BARANG
 │   ├── queue.js              # Class Queue manual (enqueue, dequeue, peek, isEmpty, size, getAll)
-│   └── kelola-data.js        # Class KelolaData (Array of Struct & Map of Queue)
+│   ├── graph.js              # Class GraphOrganisasiBarang (Weighted Bipartite Graph - Adjacency List)
+│   └── kelola-data.js        # Class KelolaData (Array of Struct, Map of Queue, & Graph)
 ├── tampilan/
+│   ├── partials/
+│   │   └── header.ejs        # Header HTML & Navbar bersama untuk seluruh halaman
 │   ├── beranda.ejs
 │   ├── form-pinjam.ejs
 │   ├── riwayat.ejs
@@ -48,15 +51,33 @@ Implementasi `class Queue` murni (tanpa bergantung pada SQL):
   * `size()`: Mengembalikan `this.items.length`.
   * `getAll()`: Mengembalikan salinan array antrean untuk ditampilkan di UI.
 
-#### C. `struktur-data/kelola-data.js`
+#### C. `struktur-data/graph.js`
+Implementasi `class GraphOrganisasiBarang` (**Weighted Bipartite Graph** menggunakan dua Adjacency List):
+* Properti internal:
+  * `this.adjOrganisasi = {}` (mapping kunci organisasi huruf kecil -> `{ labelAsli, tetanggaBarang: { [idBarang]: bobot } }`)
+  * `this.adjBarang = {}` (mapping `idBarang` -> `{ [kunciOrg]: bobot }` untuk lookup $O(1)$ dari sisi barang)
+* Method wajib:
+  * `reset()`: Mengosongkan `adjOrganisasi` dan `adjBarang`.
+  * `tambahVertexOrganisasi(identitas)`: Menormalisasi identitas (`trim().toLowerCase()`) dan membuat vertex organisasi bila belum ada.
+  * `tambahVertexBarang(idBarang)`: Membuat vertex barang di `adjBarang` bila belum ada.
+  * `tambahEdge(identitas, idBarang)`: Menambah kedua vertex dan menaikkan bobot (`+1`) pada kedua arah adjacency list.
+  * `getBarangByOrganisasi(identitas)`: Daftar barang yang pernah dipinjam organisasi beserta bobotnya (urut bobot terbesar).
+  * `getOrganisasiByBarang(idBarang)`: Daftar organisasi yang pernah meminjam barang tersebut beserta bobotnya (urut bobot terbesar).
+  * `getSemuaRelasiOrganisasi()`: Seluruh vertex organisasi beserta daftar tetangga barangnya yang terurut.
+  * `getStatistik()`: Mengembalikan `{ totalOrganisasi, totalBarangTerhubung, totalEdgeUnik, totalInteraksi }`.
+
+#### D. `struktur-data/kelola-data.js`
 Pusat logika struktur data yang memegang state di memori:
 * Properti:
   * `this.daftarBarang = []` (Array of `StructBarang`)
   * `this.riwayatPeminjaman = []` (Array of `StructPeminjaman`)
   * `this.antreanPerBarang = {}` (Object mapping `idBarang` -> instance `Queue` berisi `StructAntrean`)
+  * `this.grafKeterkaitan = new GraphOrganisasiBarang()` (Weighted Bipartite Graph organisasi <-> barang)
 * Method utama (diekspor sebagai instance tunggal `module.exports = new KelolaData()`):
-  * `muatDariDatabase()`: Memuat seluruh data dari `database.js` ke Array dan Queue saat server nyala.
+  * `muatDariDatabase()`: Memuat seluruh data dari `database.js` ke Array, Queue, dan membangun ulang Graph saat server nyala.
+  * `bangunUlangGraf()`: Mereset dan mengisi ulang `grafKeterkaitan` dari `daftarBarang` dan `riwayatPeminjaman` (juga dipanggil saat `tambahBarang` dan `hapusBarang`).
   * `getRingkasanDashboard()`: Menghitung statistik dashboard dari `daftarBarang`, `riwayatPeminjaman`, dan `antreanPerBarang`.
+  * `getLaporanGraf(filterOrg, filterBarang)`: Mengembalikan statistik graf, daftar relasi organisasi (lengkap dengan `namaBarang`, `kategori`, & `persentase`), daftar barang terkait, serta hasil filter simpul tetangga (`hasilFilterOrg`, `hasilFilterBarang`).
   * `cariBarang(kataKunci, kategori)`: Filter manual menggunakan perulangan pada `this.daftarBarang`.
   * `cariBarangById(idBarang)`, `cariTransaksiById(idTransaksi)`, `getNamaBarang(idBarang)`, `getInfoAntrean(idBarang)`, `getRiwayatTerbaru()`, `getTransaksiAktif()`.
   * `tambahBarang(data)`, `ubahBarang(id, data)`, `hapusBarang(id)`.
@@ -64,7 +85,7 @@ Pusat logika struktur data yang memegang state di memori:
   * `prosesPengembalian(idTransaksi, kondisiSesudah, tanggalKembali)`: Update transaksi -> tambah stok -> cek `Queue` -> jika `!isEmpty()`, `dequeue()` otomatis, kunci stok, & buat transaksi baru berstatus `diproses` dalam satu `db.transaction`.
   * `konfirmasiAmbil(idTransaksi)`: Ubah status dari `diproses` menjadi `dipinjam`.
 
-#### D. `database.js` (Skema SQLite `better-sqlite3`)
+#### E. `database.js` (Skema SQLite `better-sqlite3`)
 Seluruh operasi bersifat synchronous (tanpa `async/await`). Lokasi file database memakai `process.env.DB_PATH || path.join(__dirname, 'sarana.db')` (agar mendukung penyimpanan volume Docker). Aktifkan `db.pragma('foreign_keys = ON');` dan buat 3 tabel:
 1. `barang` (`id TEXT PRIMARY KEY`, `nama TEXT NOT NULL`, `kategori TEXT NOT NULL`, `stok_total INTEGER NOT NULL CHECK(stok_total >= 0)`, `stok_tersedia INTEGER NOT NULL CHECK(stok_tersedia >= 0 AND stok_tersedia <= stok_total)`, `kondisi TEXT NOT NULL`, `status TEXT NOT NULL`)
 2. `peminjaman` (`id_transaksi TEXT PRIMARY KEY`, `nama_peminjam TEXT NOT NULL`, `identitas TEXT NOT NULL`, `id_barang TEXT NOT NULL REFERENCES barang(id) ON DELETE RESTRICT`, `tujuan TEXT NOT NULL`, `tanggal_pinjam TEXT NOT NULL`, `tanggal_kembali TEXT`, `kondisi_sebelum TEXT NOT NULL`, `kondisi_sesudah TEXT`, `status TEXT NOT NULL CHECK(status IN ('diproses', 'dipinjam', 'dikembalikan'))`)
@@ -79,12 +100,12 @@ Helper yang diekspor (seluruhnya prepared statement): `muatSemuaBarang`, `tambah
 
 *(Catatan: Jika tabel `barang` masih kosong saat pertama kali dijalankan, `database.js` otomatis mengisi 6 data contoh yang mencakup keempat kategori: Proyektor, Sound System, Tenda, Kursi & Meja, Peralatan Kepanduan, serta Al-Qur'an & Buku Keislaman).*
 
-#### E. `server.js` (Daftar Route Express)
+#### F. `server.js` (Daftar Route Express)
 * `GET /` : Menampilkan `beranda.ejs` (mendukung query `?q=...&kategori=...`).
 * `GET /pinjam` (mendukung `?barang=ID` & alias `/pinjam/:idBarang`) : Menampilkan `form-pinjam.ejs`.
 * `POST /pinjam` (serta alias `/pinjam/:idBarang`) : Memproses peminjaman atau `enqueue` antrean, lalu redirect ke `/` dengan query string `?pesan=...&tipe=...`.
 * `GET /riwayat` : Menampilkan `riwayat.ejs`.
-* `GET /admin` : Menampilkan `admin-panel.ejs` secara langsung tanpa login/session.
+* `GET /admin` : Menampilkan `admin-panel.ejs` secara langsung tanpa login/session (mendukung `?filterOrg=...&filterBarang=...` untuk tab Graf Keterkaitan).
 * `POST /admin/barang/tambah` : Tambah barang baru.
 * `POST /admin/barang/ubah/:id` : Ubah data barang.
 * `POST /admin/barang/hapus/:id` : Hapus barang.

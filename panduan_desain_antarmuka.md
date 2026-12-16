@@ -17,9 +17,10 @@
 
 ### 3. Tata Letak 4 Halaman Utama (Berbasis Komponen Bootstrap 5)
 
-#### A. Navigasi Atas (`navbar navbar-expand-lg navbar-dark bg-success`)
+#### A. Navigasi Atas (`tampilan/partials/header.ejs` — `navbar navbar-expand-lg navbar-dark bg-success`)
+* Dipanggil oleh keempat halaman menggunakan `<%- include('partials/header', { halamanAktif: '...' }) %>`.
 * Kiri (`navbar-brand`): Judul Website ("Inventaris Sarana Dakwah")
-* Kanan (`navbar-nav` / tombol aksi): Menu `Beranda`, `Ajukan Pinjam`, `Riwayat Transaksi`, dan tombol `Panel Admin` (`/admin`)
+* Kanan (`navbar-nav` / tombol aksi): Menu `Beranda`, `Ajukan Pinjam`, `Riwayat Transaksi`, dan tombol `Panel Admin` (`/admin`) dengan penanda aktif otomatis sesuai halaman yang dibuka.
 
 #### B. `beranda.ejs` (Halaman Utama)
 1. **4 Kartu Ringkasan (`row g-3 mb-4` dengan `.kartu-ringkasan`):**
@@ -38,25 +39,30 @@
    * Kartu antrean per barang yang sedang memiliki antrean, menampilkan urutan posisi (`#1`, `#2`, dst.) dengan sorotan khusus pada urutan terdepan (**Peek Queue**).
 
 #### C. `form-pinjam.ejs` (Formulir Peminjaman / Antrean)
-* Dibungkus dalam `card shadow-sm` di tengah (`col-md-9 col-lg-8`).
+* Tata letak menggunakan `section.card.shadow-sm.border-0` selebar penuh `.container` yang seragam dengan halaman Panel Admin (header `.bg-hijau`, body form `.bg-white`, dan tabel ketersediaan barang di bagian bawah lengkap dengan tombol **Pilih**).
 * Mengirim ke `POST /pinjam` dan mendukung pre-select via `?barang=ID`.
-* Dropdown Pilih Barang menampilkan sisa stok; script JavaScript vanilla menampilkan catatan interaktif otomatis di bawah dropdown (`alert-warning` jika stok `0` / masuk FIFO, `alert-success` jika stok `> 0`) sekaligus mengubah tombol submit antara **"Ajukan Peminjaman"** (`btn-success`) dan **"Daftar Antrean (FIFO)"** (`btn-warning`).
+* Dropdown Pilih Barang menampilkan sisa stok; script JavaScript vanilla menampilkan catatan interaktif otomatis di bawah baris pilihan barang (`alert-warning` jika stok `0`, `alert-success` jika stok `> 0`) sekaligus mengubah tombol submit antara **"Ajukan Peminjaman"** (`btn-success`) dan **"Masuk Antrean"** (`btn-warning`).
 * Input Form:
   * Pilih Barang (select, required)
+  * Kondisi Saat Ini (readonly, diperbarui otomatis oleh JS)
+  * Tanggal Pinjam (date, default hari ini)
   * Nama Peminjam (text, required)
   * Identitas — NIM atau Asal Organisasi (text, required)
-  * Tujuan Penggunaan (textarea, required)
-  * Tanggal Pinjam (date, default hari ini)
-  * Kondisi Barang Saat Ini (readonly, diperbarui otomatis oleh JS)
+  * Tujuan Penggunaan (text, required)
 
 #### D. `riwayat.ejs` (Riwayat Transaksi)
 * Tabel `table table-striped table-hover table-bordered align-middle` di dalam `table-responsive`.
 * Kolom: ID Transaksi, Peminjam & Identitas, Barang, Tujuan, Tanggal Pinjam & Kembali, Kondisi Sebelum & Sesudah, Status (`badge bg-warning text-dark` untuk `diproses`, `bg-primary` untuk `dipinjam`, `bg-success` untuk `dikembalikan`).
 
 #### E. `admin-panel.ejs`
-* Menggunakan 3 section `card` terpisah (akses langsung via `/admin` tanpa login):
-  1. **Transaksi Aktif & Pengembalian Barang:**
+* Menggunakan **Bootstrap Nav Tabs** (`#tabAdmin`) berisi 4 tab utama (akses langsung via `/admin` tanpa login):
+  1. **Transaksi Aktif & Pengembalian:**
      * Jika status `diproses` (baru keluar dari antrean): Tombol `btn btn-primary btn-sm` (**"Konfirmasi Diambil"** → `POST /admin/transaksi/serahkan/:idTransaksi`).
      * Jika status `dipinjam`: Input *Kondisi Sesudah* dan *Tanggal Kembali* + Tombol `btn btn-success btn-sm` (**"Proses Pengembalian"** → `POST /admin/transaksi/kembali/:idTransaksi`).
-  2. **Manajemen Data Barang (CRUD):** Form tambah barang baru (`POST /admin/barang/tambah`) serta tabel daftar barang dengan tombol **Ubah** (membuka Modal Ubah Barang ke `POST /admin/barang/ubah/:id`) dan **Hapus** (`POST /admin/barang/hapus/:id` dengan `confirm()`).
-  3. **Pantauan Antrean (Queue FIFO):** Daftar antrean aktif per barang yang menyorot peminjam terdepan (**Terdepan (Peek)**) hingga paling belakang.
+  2. **Kelola Data Barang:** Form tambah barang baru (`POST /admin/barang/tambah`) serta tabel daftar barang dengan tombol **Ubah** (membuka Modal Ubah Barang ke `POST /admin/barang/ubah/:id`) dan **Hapus** (`POST /admin/barang/hapus/:id` dengan `confirm()`).
+  3. **Daftar Antrean:** Daftar antrean aktif per barang yang menyorot peminjam terdepan (**Terdepan**) hingga paling belakang.
+  4. **Graf Keterkaitan (Graf Organisasi & Barang):** Otomatis aktif (`show active`) saat URL memuat `?filterOrg=` atau `?filterBarang=`, berisi:
+     * 4 Kartu Statistik Graf (*Jumlah Simpul Unit Organisasi*, *Jumlah Simpul Barang Terhubung*, *Total Jalur Relasi (Edge)*, *Total Frekuensi Peminjaman*).
+     * Kotak Penelusuran Simpul Tetangga (`GET /admin` dengan dropdown `filterOrg` dan `filterBarang`, tombol `Telusuri Relasi` & `Reset`).
+     * Tabel Adjacency List (`Unit Organisasi ↔ Barang`) dengan badge warna-warni (`Nama Barang (Nx)`) serta progress bar persentase dominasi penggunaan.
+     * Tabel Pemetaan Sebaliknya (`Barang ↔ Unit Organisasi`) yang menampilkan frekuensi peminjaman per barang oleh tiap organisasi.

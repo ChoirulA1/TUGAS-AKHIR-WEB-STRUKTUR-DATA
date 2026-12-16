@@ -222,6 +222,9 @@ app.get('/riwayat', (req, res) => {
 app.get('/admin', (req, res) => {
   const idEdit = String(req.query.edit || '').trim();
   const barangEdit = idEdit ? kelolaData.cariBarangById(idEdit) : null;
+  const filterOrg = String(req.query.filterOrg || '').trim();
+  const filterBarang = String(req.query.filterBarang || '').trim();
+  const dataGraf = kelolaData.getLaporanGraf(filterOrg, filterBarang);
 
   const transaksiAktif = kelolaData.getTransaksiAktif().map((trx) => ({
     ...trx,
@@ -235,6 +238,9 @@ app.get('/admin', (req, res) => {
     barangEdit,
     transaksiAktif,
     daftarAntrean: kumpulkanAntreanAktif(),
+    dataGraf,
+    filterOrg,
+    filterBarang,
     tanggalDefault: tanggalHariIni(),
   });
 });

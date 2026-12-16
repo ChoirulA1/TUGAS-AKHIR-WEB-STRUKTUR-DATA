@@ -2,7 +2,7 @@
 ## Sistem Informasi Inventaris dan Peminjaman Sarana Dakwah serta Kegiatan Kemuhammadiyahan Berbasis Web
 
 ### 1. Ringkasan Proyek
-Aplikasi web sederhana untuk mengelola inventaris, peminjaman, pengembalian, dan antrean otomatis sarana dakwah serta kegiatan organisasi Muhammadiyah. Proyek ini dibuat sebagai implementasi nyata mata kuliah **Struktur Data** dengan menerapkan **Array**, **Record/Struct**, dan **Queue (FIFO)** secara eksplisit di dalam memori aplikasi Node.js, yang disinkronkan dengan penyimpanan persisten **SQLite**.
+Aplikasi web sederhana untuk mengelola inventaris, peminjaman, pengembalian, antrean otomatis, serta pemetaan relasi organisasi-barang pada sarana dakwah serta kegiatan organisasi Muhammadiyah. Proyek ini dibuat sebagai implementasi nyata mata kuliah **Struktur Data** dengan menerapkan **Array**, **Record/Struct**, **Queue (FIFO)**, dan **Weighted Bipartite Graph (Adjacency List)** secara eksplisit di dalam memori aplikasi Node.js, yang disinkronkan dengan penyimpanan persisten **SQLite**.
 
 ### 2. Tech Stack & Batasan Teknis
 * **Runtime:** Node.js
@@ -12,7 +12,7 @@ Aplikasi web sederhana untuk mengelola inventaris, peminjaman, pengembalian, dan
 * **Styling:** **Bootstrap 5 (via CDN)** + sedikit custom CSS di `public/style.css`
 * **Notifikasi Umpan Balik:** Query string URL (`?pesan=...&tipe=...`) tanpa session/login agar aplikasi ringkas dan mudah dianalisis
 * **Kontainerisasi:** Docker (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) dengan volume persisten untuk SQLite (`DB_PATH`)
-* **Prinsip Utama:** Seluruh operasi pencarian barang, manajemen daftar, dan antrean **wajib** dieksekusi melalui struktur data manual (`Array`, `Struct`, `Queue`) di folder `struktur-data/`, bukan diserahkan ke query SQL (`WHERE` / `ORDER BY`). SQLite hanya berfungsi sebagai penyimpanan persisten (*load on startup* & *save on change*).
+* **Prinsip Utama:** Seluruh operasi pencarian barang, manajemen daftar, antrean, dan pemetaan relasi organisasi-barang **wajib** dieksekusi melalui struktur data manual (`Array`, `Struct`, `Queue`, `Graph`) di folder `struktur-data/`, bukan diserahkan ke query SQL (`WHERE` / `ORDER BY`). SQLite hanya berfungsi sebagai penyimpanan persisten (*load on startup* & *save on change*).
 
 ### 3. Peran Pengguna (User Roles)
 1. **Peminjam (Publik / Tanpa Login):**
@@ -25,6 +25,7 @@ Aplikasi web sederhana untuk mengelola inventaris, peminjaman, pengembalian, dan
    * Menambah, mengubah, dan menghapus data barang inventaris.
    * Memproses pengembalian barang, mencatat kondisi barang sesudah dipinjam, dan memicu sistem `dequeue` otomatis untuk antrean berikutnya.
    * Mengubah status peminjaman yang berasal dari antrean (dari `diproses` menjadi `dipinjam` saat barang diambil).
+   * Memantau statistik dan menelusuri keterkaitan antara unit organisasi/identitas peminjam dengan barang inventaris pada tab **Graf Keterkaitan** (`/admin`).
 
 ### 4. Kategori Barang
 Setiap barang wajib masuk ke salah satu dari 4 kategori resmi berikut (didefinisikan sebagai konstanta `KATEGORI_BARANG` di `struktur-data/struct.js`):

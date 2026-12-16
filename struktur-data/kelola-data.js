@@ -6,6 +6,7 @@
 
 const database = require('../database');
 const Queue = require('./queue');
+const GraphOrganisasiBarang = require('./graph');
 const {
   KATEGORI_BARANG,
   StructBarang,
@@ -73,6 +74,7 @@ class KelolaData {
     this.daftarBarang = [];       // Array of StructBarang
     this.riwayatPeminjaman = [];  // Array of StructPeminjaman
     this.antreanPerBarang = {};   // { idBarang: Queue }
+    this.grafKeterkaitan = new GraphOrganisasiBarang();
 
     // Langsung muat data agar instance yang diekspor siap pakai
     this.muatDariDatabase();
@@ -114,6 +116,23 @@ class KelolaData {
       this._ambilQueue(a.idBarang).enqueue(
         new StructAntrean(a.idAntrean, a.idBarang, a.namaPeminjam, a.identitas, a.tujuan, a.tanggalDaftar)
       );
+    }
+
+    // 4. Bangun ulang graph keterkaitan organisasi <-> barang
+    this.bangunUlangGraf();
+  }
+
+  /**
+   * Membangun ulang Weighted Bipartite Graph dari seluruh barang
+   * dan seluruh riwayat transaksi di memori.
+   */
+  bangunUlangGraf() {
+    this.grafKeterkaitan.reset();
+    for (const barang of this.daftarBarang) {
+      this.grafKeterkaitan.tambahVertexBarang(barang.id);
+    }
+    for (const trx of this.riwayatPeminjaman) {
+      this.grafKeterkaitan.tambahEdge(trx.identitas, trx.idBarang);
     }
   }
 
@@ -215,6 +234,76 @@ class KelolaData {
     );
   }
 
+  /**
+   * Mengambil laporan relasi organisasi <-> barang dari graph.
+   * @param {string} [filterOrg='']
+   * @param {string} [filterBarang='']
+   */
+  getLaporanGraf(filterOrg = '', filterBarang = '') {
+    const statistik = this.grafKeterkaitan.getStatistik();
+
+    const daftarOrganisasi = this.grafKeterkaitan.getSemuaRelasiOrganisasi().map((rel) => {
+      const daftarBarang = rel.daftarBarang.map((item) => {
+        const barang = this.cariBarangById(item.idBarang);
+        const persentase = rel.totalPeminjaman > 0
+          ? Math.round((item.bobot / rel.totalPeminjaman) * 100)
+          : 0;
+        return {
+          idBarang: item.idBarang,
+          namaBarang: barang ? barang.nama : '(barang dihapus)',
+          kategori: barang ? barang.kategori : '-',
+          bobot: item.bobot,
+          persentase,
+        };
+      });
+      return {
+        kunciOrg: rel.kunciOrg,
+        organisasi: rel.organisasi,
+        totalPeminjaman: rel.totalPeminjaman,
+        daftarBarang,
+      };
+    });
+
+    const daftarBarangTerkait = this.daftarBarang
+      .map((barang) => {
+        const daftarOrg = this.grafKeterkaitan.getOrganisasiByBarang(barang.id);
+        let totalDipinjam = 0;
+        for (const org of daftarOrg) {
+          totalDipinjam += org.bobot;
+        }
+        return {
+          idBarang: barang.id,
+          namaBarang: barang.nama,
+          kategori: barang.kategori,
+          stokTersedia: barang.stokTersedia,
+          stokTotal: barang.stokTotal,
+          totalDipinjam,
+          daftarOrganisasi: daftarOrg,
+        };
+      })
+      .sort((a, b) => b.totalDipinjam - a.totalDipinjam);
+
+    const kunciOrgCari = String(filterOrg ?? '').trim().toLowerCase();
+    let hasilFilterOrg = null;
+    if (kunciOrgCari) {
+      hasilFilterOrg = daftarOrganisasi.find((o) => o.kunciOrg === kunciOrgCari) || null;
+    }
+
+    const idBarangCari = String(filterBarang ?? '').trim();
+    let hasilFilterBarang = null;
+    if (idBarangCari) {
+      hasilFilterBarang = daftarBarangTerkait.find((b) => b.idBarang === idBarangCari) || null;
+    }
+
+    return {
+      statistik,
+      daftarOrganisasi,
+      daftarBarangTerkait,
+      hasilFilterOrg,
+      hasilFilterBarang,
+    };
+  }
+
   // =============================================================
   // CRUD BARANG (ADMIN)
   // =============================================================
@@ -236,6 +325,7 @@ class KelolaData {
     database.tambahBarang(barang);
     this.daftarBarang.push(barang);
     this.antreanPerBarang[id] = new Queue();
+    this.bangunUlangGraf();
     return barang;
   }
 
@@ -277,6 +367,9 @@ class KelolaData {
       barang.perbaruiStatus();
 
       simpanUbahDanLayaniAntrean(barang, daftarKeluar);
+      for (const keluar of daftarKeluar) {
+        this.grafKeterkaitan.tambahEdge(keluar.transaksi.identitas, barang.id);
+      }
       return { barang, dilayani: daftarKeluar.map((k) => k.transaksi) };
     });
   }
@@ -314,6 +407,7 @@ class KelolaData {
     const indeks = this.daftarBarang.findIndex((b) => b.id === idBarang);
     this.daftarBarang.splice(indeks, 1);
     delete this.antreanPerBarang[idBarang];
+    this.bangunUlangGraf();
     return barang;
   }
 
@@ -349,6 +443,7 @@ class KelolaData {
         this.riwayatPeminjaman.push(transaksi);
 
         database.simpanPeminjamanLangsung(transaksi, barang);
+        this.grafKeterkaitan.tambahEdge(ident, barang.id);
         return { tipe: 'dipinjam', data: transaksi };
       });
     }
@@ -422,6 +517,10 @@ class KelolaData {
         idAntreanKeluar,
         transaksiBaru,
       });
+
+      if (transaksiBaru) {
+        this.grafKeterkaitan.tambahEdge(transaksiBaru.identitas, barang.id);
+      }
 
       return { transaksi, transaksiBaru };
     });
